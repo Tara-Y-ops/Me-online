@@ -2,30 +2,6 @@
 
 This document replaces the [V1 PRD](prd.md) for Sprint 2 and can be read on its own. Requirement numbers follow V1 so changes are easy to trace. Each requirement heading says what it changes in V1. FR-4 is removed and folded into FR-1.4. Requirements are ordered by the player's flow, not by number.
 
-## Overview
-
-Me Online is a mobile web app for undergraduates in mainland China. Each day, the player draws three small real-world quests. After trying one, the player says whether they liked it and can add a short note. Each check-in earns an AI-made badge, and every week with enough check-ins becomes a chapter in the player's Book.
-
-The goal is to help players learn what they like and dislike from their own experience rather than from personality labels or others' advice.
-
-Sprint 1 changed the player's Big Five scores after every check-in. In Sprint 2, scores come only from the quiz. Check-ins become a record of what the player tried and felt, shown as badges and weekly chapters.
-
-## Problem
-
-Many undergraduates in mainland China have spent most of their school years following plans set by teachers and parents. A Ministry of Education survey found nearly 70% of students knew little about the major they applied for (D. Wu, 2016). Psychologists call committing to a path chosen by others without exploring alternatives identity foreclosure (Marcia, 1966). When these students reach university and can finally choose, many have little sense of what they like or dislike.
-
-Existing tools do not fill this gap. The Myers-Briggs Type Indicator (MBTI), a questionnaire that sorts people into 16 personality types (Myers et al., 1998), has become a popular social label among Chinese youth (W. Wu et al., 2024), but it gives students another external answer. Journaling apps require a lot of writing and only record existing routines, while habit apps reward tasks users have already chosen.
-
-Me Online solves the problem that students rarely get a low-pressure chance to test their reactions in real life.
-
-## Target Users
-
-The primary users are university students in mainland China who are not yet sure what they like or dislike.
-
-**The follower.** Chose a major on parents' and teachers' advice and does well in class. Cannot say what they enjoy, and a blank journal feels hard to start. Needs small, clear tasks that still ask for their own reaction.
-
-**The overthinker.** Reflects a lot and reads self-help content online. Thinks a lot but rarely acts, and more thinking makes things less clear. Needs a low-effort push to try things instead of only thinking.
-
 ## Scope
 
 ### In scope for Sprint 2
