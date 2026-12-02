@@ -24,6 +24,7 @@ It is built for undergraduates in mainland China who have mostly followed paths 
 | Document | What it covers |
 | --- | --- |
 | [PRD](docs/prd.md) | Goals, scope, and the functional and non-functional requirements |
+| [V2 feature list](docs/prd-v2.md) | Proposed V2 journey, page layout, daily card draw, preference clues, and weekly chapters (Chinese; pending review) |
 | [User flows](docs/user-flows.md) | First-time player, daily play, and reflection, with flow diagrams |
 | [Data model](docs/data-model.md) | Every table column and localStorage key, and who can see what |
 | [Wireframes](docs/wireframes/sprint1) | One image per Sprint 1 screen |
