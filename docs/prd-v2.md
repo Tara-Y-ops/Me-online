@@ -1,11 +1,5 @@
 # Me Online PRD (Sprint 2)
 
-Version 2.0, December 2026
-
-Owner: Tiantong Yang
-
-Status: Draft for Sprint 2
-
 This document replaces the [V1 PRD](prd.md) for Sprint 2 and can be read on its own. Requirement numbers follow V1 so changes are easy to trace. Each requirement heading says what it changes in V1. FR-4 is removed and folded into FR-1.4. Requirements are ordered by the player's flow, not by number.
 
 ## Overview
