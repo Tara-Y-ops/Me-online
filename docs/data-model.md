@@ -4,7 +4,7 @@ This page lists what Me Online stores, where, and who can see it. It covers Spri
 
 ## Where data lives
 
-The app saves everything on the phone first, in the browser's localStorage. It then uploads a copy to Supabase for the research. Uploads run when the app opens, after the player saves something (name, quiz, setup, full test, a check-in, or a language change), and when the phone comes back online. If an upload fails, the data stays on the phone and the next upload tries again (PRD NFR-3). The player sees nothing either way.
+The app saves everything on the phone first, in the browser's localStorage. It then uploads a copy to Supabase for the research. Uploads run when the app opens, after the player saves something (name, quiz, setup, a check-in, or a language change), and when the phone comes back online. If an upload fails, the data stays on the phone and the next upload tries again (PRD NFR-3). The player sees nothing either way.
 
 Each phone signs in to Supabase anonymously the first time the app opens. The player does not see this step. Each phone gets its own user in Supabase, and row-level security lets a player read and write only their own rows. The researcher sees all rows in the Supabase dashboard.
 
@@ -22,8 +22,8 @@ One row per player. It is updated whenever the player's data changes.
 | `anonymous_id` | text | The device ID saved in localStorage |
 | `name` | text | Display name (FR-1.1) |
 | `consented_at` | timestamptz | When the player agreed to join the test (NFR-1) |
-| `quiz_answers` | jsonb | BFI-2 item number → answer from 1 to 5, for the 15-item quiz and, if taken, the full test |
-| `full_test_at` | timestamptz | When the full 60-item test was finished (FR-1.6), or null |
+| `quiz_answers` | jsonb | BFI-2 item number → answer from 1 to 5: Sprint 1's quiz and full test, or a new player's first quiz round. To be replaced by a quiz rounds table |
+| `full_test_at` | timestamptz | Sprint 1 only: when the full 60-item test was finished, or null. No longer set |
 | `scores` | jsonb | Attribute → current score from 0 to 100, set only by the quiz |
 | `sides` | jsonb | Attribute → `low`, `high`, or `neutral` |
 | `week_start` | jsonb | Sprint 1 only: the scores at the start of the week, for the weekly limit. No longer written |
@@ -76,10 +76,10 @@ These localStorage keys all start with `me-online:`.
 | --- | --- |
 | `anonymousId` | The device ID |
 | `profile` | Name and consent time |
-| `quizProgress` | 15-item quiz answers and position |
-| `fullTestProgress` | Full test answers and position |
+| `quizProgress` | Sprint 1 only: 15-item quiz answers and position. No longer written |
+| `fullTestProgress` | Sprint 1 only: full test answers and position. No longer written |
 | `quizRounds` | Every quiz round, oldest first: 15 or 60 items, answers, position, start and finish times, and scores. Created from the Sprint 1 quiz data the first time it is read |
-| `character` | Scores, sides, and when the full test was done |
+| `character` | Scores and sides, set from the current quiz result |
 | `playerSetup` | Self-check answers, quest style, and focus attributes |
 | `today` | Today's quests, swap, and finished quests |
 | `shownQuests` | Every quest shown on Today, including swapped-out ones, with its game day. Quests from the last 7 days are not drawn again. (Sprint 1 used `shownQuestIds`, without days, which is now ignored.) |

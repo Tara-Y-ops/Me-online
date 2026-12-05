@@ -1,15 +1,16 @@
-// 13 Character tab: name, check-in count, the five attribute bars, and the
-// player's quest style (PRD FR-5.1).
-// Offers the full 60-item test until it is done (FR-1.6).
+// Profile tab: name, check-in count, the current quiz result (form, date, and
+// the five attribute bars), and the player's quest style (PRD v2 FR-1.3).
 // The top right shows "登录保存进度", or the email once signed up (13, 22),
 // with a sign-out link at the bottom (FR-9.1).
 // The quest style card opens a page to change the style and focus (FR-1.9).
 
 import { ChevronRight, CircleCheck, User } from 'lucide-react';
 import { AttributeBar } from '../../components/AttributeBar';
-import { FullTestCard } from '../../components/FullTestCard';
 import { ATTRIBUTE_IDS } from '../../game/attributes';
+import { gameDay } from '../../game/chinaTime';
+import { currentResult, type QuizForm } from '../../game/quizRounds';
 import type { Character, PlayerSetup, Profile } from '../../game/types';
+import { loadQuizRounds } from '../../storage/quizRounds';
 import { TEXT } from '../../text';
 
 interface CharacterTabProps {
@@ -18,17 +19,17 @@ interface CharacterTabProps {
   setup: PlayerSetup;
   checkInCount: number;
   accountEmail: string | null; // null for an anonymous player
-  onFullTest: () => void;
   onEditStyle: () => void;
   onSignIn: () => void;
   onSignOut: () => void;
 }
 
 export function CharacterTab(props: CharacterTabProps) {
-  const { profile, character, setup, checkInCount, accountEmail, onFullTest, onEditStyle, onSignIn, onSignOut } =
-    props;
+  const { profile, character, setup, checkInCount, accountEmail, onEditStyle, onSignIn, onSignOut } = props;
   const styleTitle = TEXT.questStyle.options[setup.questStyle].title;
   const focusNames = setup.focusAttributes.map((attribute) => TEXT.attributeNames[attribute]);
+  // The latest finished quiz round. The character's scores come from it.
+  const result = currentResult(loadQuizRounds());
 
   return (
     <>
@@ -57,6 +58,7 @@ export function CharacterTab(props: CharacterTabProps) {
         </div>
       </div>
 
+      {result && <p className="hint">{resultLabel(result.form, result.completedAt!)}</p>}
       <div className="attribute-list">
         {ATTRIBUTE_IDS.map((attribute) => (
           <AttributeBar
@@ -79,8 +81,6 @@ export function CharacterTab(props: CharacterTabProps) {
         </span>
       </button>
 
-      {!character.fullTestAt && <FullTestCard title={TEXT.fullTest.characterCard} onOpen={onFullTest} />}
-
       {/* Signing out clears the device and returns to the welcome screen. */}
       {accountEmail && (
         <button type="button" className="text-button" onClick={onSignOut}>
@@ -89,4 +89,10 @@ export function CharacterTab(props: CharacterTabProps) {
       )}
     </>
   );
+}
+
+// e.g. "15 题简版 · 11月2日". The date is the game day the round was finished.
+function resultLabel(form: QuizForm, completedAt: string): string {
+  const [, month, day] = gameDay(new Date(completedAt)).split('-').map(Number);
+  return TEXT.characterTab.quizResult(TEXT.quizForms[form], TEXT.history.date(month, day));
 }

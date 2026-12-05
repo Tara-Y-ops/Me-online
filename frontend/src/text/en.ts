@@ -96,11 +96,9 @@ export const EN: Text = {
     finish: 'Finish',
   },
 
-  fullTest: {
-    title: 'Full test',
-    resultCardTitle: 'Want more accuracy? Take the full 60-item test',
-    resultCardNote: "The 15 you've answered won't repeat. About 8 minutes.",
-    characterCard: 'Take the full 60-item test for more accurate values',
+  quizForms: {
+    short: '15-item short form',
+    full: '60-item full form',
   },
 
   result: {
@@ -212,6 +210,7 @@ export const EN: Text = {
 
   characterTab: {
     checkInCount: (n) => `${count(n, 'check-in')} so far`,
+    quizResult: (form, date) => `${form} · ${date}`,
     questStyle: (styleTitle) => `Quest style: ${styleTitle}`,
     focus: (attributeNames) => `Exploring: ${attributeNames.join(', ')}`,
     edit: 'Edit',

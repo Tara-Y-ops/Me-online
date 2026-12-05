@@ -7,18 +7,18 @@
 // The language button sits above every stage.
 import { useEffect, useState } from 'react';
 import { LanguageButton } from './components/LanguageButton';
-import { scoreQuiz, SHORT_FORM_ITEMS, type QuizAnswers } from './game/quiz';
+import { SHORT_FORM_ITEMS, type QuizAnswers } from './game/quiz';
 import type { Character, Language, PlayerSetup, Profile } from './game/types';
 import { syncToServer } from './remote/sync';
 import { Main } from './screens/Main';
 import { CharacterSetup } from './screens/onboarding/CharacterSetup';
 import { Onboarding } from './screens/onboarding/Onboarding';
 import { QuizScreen } from './screens/onboarding/QuizScreen';
-import { createCharacter, loadCharacter, saveCharacter } from './storage/character';
+import { loadCharacter } from './storage/character';
 import { loadLanguage, saveLanguage } from './storage/language';
 import { loadPlayerSetup, savePlayerSetup } from './storage/playerSetup';
 import { loadProfile, saveProfile } from './storage/profile';
-import { loadQuizProgress, saveQuizProgress } from './storage/quizProgress';
+import { finishRound, resumeOrStartRound, saveRoundProgress } from './storage/quizRounds';
 import { setLanguage, TEXT } from './text';
 
 function App() {
@@ -28,8 +28,8 @@ function App() {
   // main.tsx has already applied the saved language to TEXT.
   const [language, setLanguageState] = useState<Language>(loadLanguage);
 
-  // Uploads the player's data whenever it changes: after Name, the quiz, the
-  // setup, the full test, and check-ins that move a score.
+  // Uploads the player's data whenever it changes: after Name, the quiz, and
+  // the setup.
   useEffect(() => {
     syncToServer();
   }, [profile, character, setup]);
@@ -40,10 +40,10 @@ function App() {
     setProfile(newProfile);
   }
 
+  // The first quiz is the player's first round, the 15-item short form
+  // (PRD v2 FR-1.1). Finishing it sets the character's scores.
   function finishQuiz(answers: QuizAnswers) {
-    const newCharacter = createCharacter(scoreQuiz(SHORT_FORM_ITEMS, answers));
-    saveCharacter(newCharacter);
-    setCharacter(newCharacter);
+    setCharacter(finishRound(answers));
   }
 
   function saveSetup(newSetup: PlayerSetup) {
@@ -70,21 +70,20 @@ function App() {
         <QuizScreen
           title={TEXT.quiz.title}
           items={SHORT_FORM_ITEMS}
-          loadProgress={loadQuizProgress}
-          saveProgress={saveQuizProgress}
+          loadProgress={() => resumeOrStartRound('short')}
+          saveProgress={saveRoundProgress}
           onFinish={finishQuiz}
         />
       );
     }
     if (!setup) {
-      return <CharacterSetup character={character} onCharacterChange={setCharacter} onFinish={saveSetup} />;
+      return <CharacterSetup character={character} onFinish={saveSetup} />;
     }
     return (
       <Main
         profile={profile}
         character={character}
         setup={setup}
-        onCharacterChange={setCharacter}
         onSetupChange={saveSetup}
       />
     );

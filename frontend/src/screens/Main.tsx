@@ -17,7 +17,6 @@ import { openToday, swapTodayQuest } from '../storage/todayQuests';
 import { AuthScreen } from './account/AuthScreen';
 import { BookTab } from './book/BookTab';
 import { CharacterTab } from './character/CharacterTab';
-import { FullTestScreen } from './character/FullTestScreen';
 import { HistoryDetail } from './history/HistoryDetail';
 import { HistoryScreen } from './history/HistoryScreen';
 import { QuestStyleScreen } from './onboarding/QuestStyleScreen';
@@ -40,7 +39,6 @@ type Page =
   // returns to that tab.
   | { name: 'history' }
   | { name: 'historyDetail'; index: number }
-  | { name: 'fullTest' }
   | { name: 'questStyle' }
   | { name: 'auth' };
 
@@ -50,11 +48,10 @@ interface MainProps {
   profile: Profile;
   character: Character;
   setup: PlayerSetup;
-  onCharacterChange: (character: Character) => void; // After the full test
   onSetupChange: (setup: PlayerSetup) => void; // After changing the quest style
 }
 
-export function Main({ profile, character, setup, onCharacterChange, onSetupChange }: MainProps) {
+export function Main({ profile, character, setup, onSetupChange }: MainProps) {
   // The app opens on the Today board (docs/user-flows.md).
   const [tab, setTab] = useState<Tab>('today');
   const [page, setPage] = useState<Page>(TABS);
@@ -161,18 +158,6 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
     case 'historyDetail':
       return <HistoryDetail checkIn={checkIns[page.index]} onBack={() => setPage({ name: 'history' })} />;
 
-    case 'fullTest':
-      return (
-        <FullTestScreen
-          character={character}
-          onExit={() => setPage(TABS)}
-          onFinish={(rescored) => {
-            onCharacterChange(rescored);
-            setPage(TABS);
-          }}
-        />
-      );
-
     case 'questStyle':
       return (
         <QuestStyleScreen
@@ -219,7 +204,6 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
                 setup={setup}
                 checkInCount={checkIns.length}
                 accountEmail={accountEmail}
-                onFullTest={() => setPage({ name: 'fullTest' })}
                 onEditStyle={() => setPage({ name: 'questStyle' })}
                 onSignIn={() => setPage({ name: 'auth' })}
                 onSignOut={signOut}

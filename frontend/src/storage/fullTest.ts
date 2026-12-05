@@ -1,11 +1,8 @@
-// Saves progress on the full 60-item test, so it resumes where it stopped,
-// and saves the rescored character at the end (PRD FR-1.6).
-// The rules are in game/fullTest.ts.
+// Sprint 1's full-test progress. No longer written: quiz rounds replace the
+// full test (storage/quizRounds.ts). Still read to turn Sprint 1 data into
+// rounds, and to upload and restore the old answers until the quiz rounds
+// table is added.
 
-import { applyFullTest } from '../game/fullTest';
-import type { QuizAnswers } from '../game/quiz';
-import type { Character } from '../game/types';
-import { saveCharacter } from './character';
 import { loadJson, saveJson } from './localStore';
 import { loadQuizProgress, type QuizProgress } from './quizProgress';
 
@@ -19,11 +16,4 @@ export function loadFullTestProgress(): QuizProgress {
 
 export function saveFullTestProgress(progress: QuizProgress): boolean {
   return saveJson(FULL_TEST_PROGRESS_KEY, progress);
-}
-
-// Rescores and saves the character. The answers stay saved for the research.
-export function finishFullTest(character: Character, answers: QuizAnswers, now = new Date()): Character {
-  const next = applyFullTest(character, answers, now);
-  saveCharacter(next);
-  return next;
 }

@@ -99,12 +99,10 @@ export const ZH = {
     finish: '完成',
   },
 
-  // Full 60-item test (FR-1.6), opened from 05 and 13
-  fullTest: {
-    title: '完整版测验',
-    resultCardTitle: '想更准确？做完整版 60 题',
-    resultCardNote: '已答的 15 题不会重复，约 8 分钟',
-    characterCard: '做完整版 60 题，让数值更准确',
+  // Names of the two quiz forms (PRD v2 FR-1.2).
+  quizForms: {
+    short: '15 题简版',
+    full: '60 题完整版',
   },
 
   // 05 Initial character
@@ -228,6 +226,8 @@ export const ZH = {
   // 13 Character tab
   characterTab: {
     checkInCount: (count: number) => `累计打卡 ${count} 次`,
+    // e.g. "15 题简版 · 11月2日": the current result's quiz form and date
+    quizResult: (form: string, date: string) => `${form} · ${date}`,
     questStyle: (styleTitle: string) => `任务方向：${styleTitle}`,
     focus: (attributeNames: string[]) => `想多了解：${attributeNames.join('、')}`,
     edit: '修改',
