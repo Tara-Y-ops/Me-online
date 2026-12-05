@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { AttributeId, Side } from './attributes';
-import { pickDailyQuests, swapQuest, type DailyQuest, type PickContext } from './questPicker';
+import { ATTRIBUTE_IDS, type AttributeId, type Side } from './attributes';
+import { addDays } from './chinaTime';
+import {
+  pickDailyQuests,
+  recentQuestIds,
+  swapQuest,
+  type DailyQuest,
+  type PickContext,
+  type ShownQuest,
+} from './questPicker';
 import { findQuest, QUESTS } from './quests';
 
 // A player who leans low on everything except Curiosity.
@@ -113,9 +121,60 @@ describe('pickDailyQuests', () => {
     expect(new Set(used).size).toBe(28);
   });
 
-  it('still picks quests if the whole bank has been used', () => {
-    const context = { ...explorer, usedQuestIds: QUESTS.map((q) => q.id) };
-    expectValidDay(pickDailyQuests(context, seeded(4)), context);
+  it('gives home quests when every stretch quest was shown recently', () => {
+    // Every quest on the side the player does not lean toward.
+    const stretchIds = QUESTS.filter((q) => q.pole !== SIDES[q.attribute]).map((q) => q.id);
+    const context = { ...explorer, usedQuestIds: stretchIds };
+    const daily = pickDailyQuests(context, seeded(4));
+    expectValidDay(daily, context);
+    expect(daily.map((item) => item.kind)).toEqual(['home', 'home', 'home']);
+  });
+
+  // Every mix of low, high, and exactly 50 on the five attributes, for both
+  // quest styles, over 30 days with one swap a day. Drawn quests never repeat
+  // within 7 days. (Swaps are only recorded here; their rule is PR 2.2.)
+  it('never repeats a drawn quest within 7 days, for any player', () => {
+    const options: Side[] = ['low', 'high', 'neutral'];
+    for (let mix = 0; mix < 3 ** ATTRIBUTE_IDS.length; mix++) {
+      const sides = {} as Record<AttributeId, Side>;
+      ATTRIBUTE_IDS.forEach((attribute, i) => {
+        sides[attribute] = options[Math.floor(mix / 3 ** i) % 3];
+      });
+      for (const questStyle of ['comfort', 'explore'] as const) {
+        const random = seeded(mix);
+        let shown: ShownQuest[] = [];
+        let day = '2026-11-02';
+        for (let n = 0; n < 30; n++, day = addDays(day, 1)) {
+          const context: PickContext = {
+            sides,
+            questStyle,
+            focusAttributes: ['socialEnergy'],
+            usedQuestIds: recentQuestIds(shown, day),
+          };
+          const daily = pickDailyQuests(context, random);
+          const drawn = daily.map((item) => item.questId);
+          expect(drawn.filter((id) => context.usedQuestIds.includes(id)), `${mix} ${questStyle} ${day}`).toEqual([]);
+          const swapped = swapQuest(daily, n % 3, context, random);
+          shown = [...shown, ...[...drawn, swapped.questId].map((questId) => ({ questId, day }))];
+        }
+      }
+    }
+  });
+});
+
+describe('recentQuestIds', () => {
+  const shown: ShownQuest[] = [
+    { questId: 'cur-01', day: '2026-11-02' }, // Monday
+    { questId: 'cur-02', day: '2026-11-03' },
+    { questId: 'cur-03', day: '2026-11-08' }, // Sunday
+  ];
+
+  it('keeps out quests shown today and on the 6 days before', () => {
+    expect(recentQuestIds(shown, '2026-11-08')).toEqual(['cur-01', 'cur-02', 'cur-03']);
+  });
+
+  it('lets a Monday quest come back the next Monday', () => {
+    expect(recentQuestIds(shown, '2026-11-09')).toEqual(['cur-02', 'cur-03']);
   });
 });
 

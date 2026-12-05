@@ -12,7 +12,7 @@ import { clearAppData, getAnonymousId } from '../storage/localStore';
 import { savePlayerSetup } from '../storage/playerSetup';
 import { saveProfile } from '../storage/profile';
 import { saveQuizProgress } from '../storage/quizProgress';
-import { saveShownQuestIds, saveToday } from '../storage/todayQuests';
+import { saveShownQuests, saveToday } from '../storage/todayQuests';
 import { restoredData, type CheckInRow, type RestoredData, type SavedPlayerRow } from './rows';
 import { markUploaded, syncToServer } from './sync';
 import { createTemporaryClient, ensureSignedIn, supabase } from './supabase';
@@ -115,7 +115,7 @@ function writeDeviceData(data: RestoredData, userId: string): void {
   if (data.today) {
     saveToday(data.today);
   }
-  saveShownQuestIds(data.shownQuestIds);
+  saveShownQuests(data.shownQuests);
   // The check-ins just came from the server, so they are not uploaded again.
   markUploaded(userId, data.checkIns.length);
 }
