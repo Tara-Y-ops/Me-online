@@ -347,23 +347,18 @@ html[lang='en'] .attribute-pole:last-child {
 
 /* ---------- Language switch (every screen) ---------- */
 
-/* A fixed height, so the Profile cover can slide up under the bar
-   (character.css). It sits above the cover. */
+/* Shown only during onboarding; afterwards the language is in Settings. */
 .language-bar {
-  position: relative;
-  z-index: 1;
   display: flex;
-  align-items: flex-end;
   justify-content: flex-end;
-  height: var(--language-bar-height);
-  padding: 0 16px;
+  padding: 8px 16px 0;
 }
 
 .language-button {
   padding: 4px 12px;
   border: 1px solid var(--color-border);
   border-radius: 999px;
-  background: var(--color-surface); /* Readable on a colored Profile cover */
+  background: none;
   font-size: 13px;
   color: var(--color-muted);
   cursor: pointer;

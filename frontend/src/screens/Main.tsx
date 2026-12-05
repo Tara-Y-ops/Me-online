@@ -22,6 +22,7 @@ import { AuthScreen } from './account/AuthScreen';
 import { BookTab } from './book/BookTab';
 import { EditLookScreen } from './character/EditLookScreen';
 import { ProfileTab } from './character/ProfileTab';
+import { SettingsScreen } from './character/SettingsScreen';
 import { RetakeScreen } from './character/RetakeScreen';
 import { HistoryDetail } from './history/HistoryDetail';
 import { HistoryScreen } from './history/HistoryScreen';
@@ -50,6 +51,8 @@ type Page =
   | { name: 'retake' }
   | { name: 'retakeQuiz'; form: QuizForm }
   | { name: 'editLook' }
+  // Settings, and the pages opened from it; back returns to settings.
+  | { name: 'settings' }
   | { name: 'questStyle' }
   | { name: 'auth' };
 
@@ -61,9 +64,11 @@ interface MainProps {
   setup: PlayerSetup;
   onCharacterChange: (character: Character) => void; // After a quiz round is finished
   onSetupChange: (setup: PlayerSetup) => void; // After changing the quest style
+  onToggleLanguage: () => void; // From settings
 }
 
-export function Main({ profile, character, setup, onCharacterChange, onSetupChange }: MainProps) {
+export function Main(props: MainProps) {
+  const { profile, character, setup, onCharacterChange, onSetupChange, onToggleLanguage } = props;
   // The app opens on the Today board (docs/user-flows.md).
   const [tab, setTab] = useState<Tab>('today');
   const [page, setPage] = useState<Page>(TABS);
@@ -214,14 +219,27 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
         />
       );
 
+    case 'settings':
+      return (
+        <SettingsScreen
+          setup={setup}
+          accountEmail={accountEmail}
+          onBack={() => setPage(TABS)}
+          onEditStyle={() => setPage({ name: 'questStyle' })}
+          onSignIn={() => setPage({ name: 'auth' })}
+          onSignOut={signOut}
+          onToggleLanguage={onToggleLanguage}
+        />
+      );
+
     case 'questStyle':
       return (
         <QuestStyleScreen
           current={setup}
-          onBack={() => setPage(TABS)}
+          onBack={() => setPage({ name: 'settings' })}
           onFinish={(questStyle, focusAttributes) => {
             onSetupChange({ ...setup, questStyle, focusAttributes });
-            setPage(TABS);
+            setPage({ name: 'settings' });
           }}
         />
       );
@@ -230,11 +248,11 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
       return (
         <AuthScreen
           initialTab="signUp"
-          onBack={() => setPage(TABS)}
-          onSkip={() => setPage(TABS)}
+          onBack={() => setPage({ name: 'settings' })}
+          onSkip={() => setPage({ name: 'settings' })}
           onSignedIn={(email) => {
             setAccountEmail(email);
-            setPage(TABS);
+            setPage({ name: 'settings' });
           }}
         />
       );
@@ -257,15 +275,11 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
               <ProfileTab
                 profile={profile}
                 character={character}
-                setup={setup}
                 checkInCount={checkIns.length}
-                accountEmail={accountEmail}
                 look={loadLook()}
                 onEditLook={() => setPage({ name: 'editLook' })}
+                onOpenSettings={() => setPage({ name: 'settings' })}
                 onRetake={() => setPage({ name: 'retake' })}
-                onEditStyle={() => setPage({ name: 'questStyle' })}
-                onSignIn={() => setPage({ name: 'auth' })}
-                onSignOut={signOut}
               />
             )}
           </main>

@@ -17,14 +17,22 @@ interface ProfileTabProps extends MePageProps {
   checkInCount: number;
   look: Look;
   onEditLook: () => void;
+  onOpenSettings: () => void;
 }
 
-export function ProfileTab({ profile, checkInCount, look, onEditLook, ...meProps }: ProfileTabProps) {
+export function ProfileTab(props: ProfileTabProps) {
+  const { profile, checkInCount, look, onEditLook, onOpenSettings, ...meProps } = props;
   const [page, setPage] = useState<ProfilePage>('me');
 
   return (
     <>
-      <ProfileHeader name={profile.name} checkInCount={checkInCount} look={look} onEditLook={onEditLook} />
+      <ProfileHeader
+        name={profile.name}
+        checkInCount={checkInCount}
+        look={look}
+        onEditLook={onEditLook}
+        onOpenSettings={onOpenSettings}
+      />
 
       <div className="profile-tabs" role="tablist">
         {PAGES.map((value) => (

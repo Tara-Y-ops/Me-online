@@ -1,18 +1,31 @@
-/* The Profile tab: the shared header, the Me / Badges tabs, and the Me page. */
+/* The Profile tab and its pages: the shared header, edit look, the Me /
+   Badges tabs, the Me page, retake, and settings. */
 
 /* ---------- Shared header (FR-5.1) ---------- */
 
-/* The cover across the full width, from the very top: it undoes the
-   screen's padding and slides up under the language bar, so the language
-   button sits on it. Its background is set from the picked preset.
-   "编辑形象" sits bottom right. */
+/* The cover across the full width, from the very top; it undoes the
+   screen's padding. Its background is set from the picked preset. The gear
+   sits top right and "编辑形象" bottom right. */
 .profile-cover {
+  position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  height: calc(96px + var(--language-bar-height));
-  margin: calc(-16px - var(--language-bar-height)) -20px 0;
+  height: 120px;
+  margin: -16px -20px 0;
   padding: 10px 20px;
+}
+
+.settings-button {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  display: flex;
+  padding: 6px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-surface);
+  cursor: pointer;
 }
 
 .edit-look-button {
@@ -169,80 +182,7 @@
   text-align: center;
 }
 
-/* ---------- Me page ---------- */
-
-.character-style-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  margin-top: 40px;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-}
-
-.character-style-card .hint {
-  display: block;
-}
-
-/* "修改 >" on the right of the quest style card. */
-.style-edit {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  color: var(--color-muted);
-  font-size: 15px;
-}
-
-.info-card {
-  margin-top: 16px;
-  padding: 16px;
-  border: 1.5px solid var(--color-text);
-  border-radius: 14px;
-}
-
-.info-card p {
-  margin: 0;
-}
-
-.info-card .hint {
-  margin-top: 4px;
-}
-
-/* ---------- Account link ---------- */
-
-.account-link {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--color-muted);
-  font-size: 14px;
-  cursor: pointer;
-}
-
-p.account-link {
-  min-width: 0;
-  cursor: default;
-}
-
-/* The sign-in link or email near the bottom of the Me page. */
-.me-account {
-  margin: 24px 0 0;
-}
-
-/* A long email ends in "…" instead of pushing the title aside. */
-.account-email {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* ---------- Quiz result and retake (FR-1.2, FR-1.3) ---------- */
+/* ---------- Me page and retake page (FR-1.2, FR-1.3) ---------- */
 
 /* "15 题简版 · 11月2日" on the left, "重新测验 >" on the right. */
 .quiz-result-row {
@@ -295,4 +235,61 @@ p.account-link {
   display: flex;
   align-items: center;
   font-weight: 600;
+}
+
+/* ---------- Settings ---------- */
+
+.settings-heading {
+  margin: 24px 0 8px;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.settings-group {
+  border: 1.5px solid var(--color-text);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* Label on the left, value and arrow on the right. */
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+
+button.settings-row {
+  cursor: pointer;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid #ececec;
+}
+
+.settings-value {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* A long email or attribute list ends in "…". */
+.settings-value-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.settings-note {
+  margin-top: 6px;
 }

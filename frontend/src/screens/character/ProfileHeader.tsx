@@ -1,9 +1,9 @@
 // The top of the Profile tab, the same on both pages (PRD v2 FR-5.1): the
-// cover and avatar the player picked, "编辑形象", the name, the check-in
-// count, and the three showcase slots.
+// cover and avatar the player picked, the settings gear and "编辑形象" on the
+// cover, the name, the check-in count, and the three showcase slots.
 // Badges arrive in a later part, so every showcase slot is empty for now.
 
-import { Pencil, Plus } from 'lucide-react';
+import { Pencil, Plus, Settings } from 'lucide-react';
 import { AVATAR_ICONS, COVER_BACKGROUNDS } from '../../components/lookPresets';
 import type { Look } from '../../game/look';
 import { TEXT } from '../../text';
@@ -16,14 +16,18 @@ interface ProfileHeaderProps {
   checkInCount: number;
   look: Look;
   onEditLook: () => void;
+  onOpenSettings: () => void;
 }
 
-export function ProfileHeader({ name, checkInCount, look, onEditLook }: ProfileHeaderProps) {
+export function ProfileHeader({ name, checkInCount, look, onEditLook, onOpenSettings }: ProfileHeaderProps) {
   const Avatar = AVATAR_ICONS[look.avatar];
 
   return (
     <div className="profile-header">
       <div className="profile-cover" style={{ background: COVER_BACKGROUNDS[look.cover] }}>
+        <button type="button" className="settings-button" aria-label={TEXT.settings.open} onClick={onOpenSettings}>
+          <Settings size={20} aria-hidden="true" />
+        </button>
         <button type="button" className="edit-look-button" onClick={onEditLook}>
           <Pencil size={14} aria-hidden="true" />
           {TEXT.editLook.title}
