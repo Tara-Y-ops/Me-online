@@ -11,7 +11,7 @@ It is built for undergraduates in mainland China who have mostly followed paths 
 - **Onboarding.** Welcome, consent, display name, and the 15-item BFI-2-XS quiz in Chinese.
 - **Character.** Five attributes from 0 to 100, a self-check, and a choice of Comfort or Explore quest style with one or two focus attributes.
 - **Full test.** The optional 60-item BFI-2, which rescores the attributes.
-- **Today board.** Three quests a day that refresh at 4:00 a.m. China time, with one swap a day and no repeats within a week.
+- **Today board.** Three quests a day that refresh at 4:00 a.m. China time, with one swap a day and no repeats within 7 days.
 - **Check-ins.** Liked, Okay, or Disliked, with an optional note of up to 200 characters. Check-ins never change scores; only the quiz does.
 - **Navigation.** Three tabs: Today, Book, and Profile.
 - **History.** Opened from the Book tab. Past check-ins, newest first, each with a read-only detail page.

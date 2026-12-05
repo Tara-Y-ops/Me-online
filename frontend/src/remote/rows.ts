@@ -7,7 +7,7 @@
 import type { AttributeId, Side } from '../game/attributes';
 import type { Reaction } from '../game/checkIn';
 import { REMAINING_ITEMS } from '../game/fullTest';
-import type { QuestKind } from '../game/questPicker';
+import type { QuestKind, ShownQuest } from '../game/questPicker';
 import { SHORT_FORM_ITEMS, type QuizAnswers } from '../game/quiz';
 import type { TodayState } from '../game/today';
 import type {
@@ -124,7 +124,9 @@ export interface RestoredData {
   setup: PlayerSetup | null; // null if setup was not finished
   checkIns: CheckIn[]; // Oldest first
   today: TodayState | null; // null on a new game day
-  shownQuestIds: string[];
+  // Rebuilt from check-ins and the saved day's quests. Swapped-out quests
+  // that were never checked in are not saved on the server, so they are lost.
+  shownQuests: ShownQuest[];
 }
 
 // The downloaded players row also has the time it was created.
@@ -152,6 +154,7 @@ export function restoredData(
     );
 
   const startedFullTest = REMAINING_ITEMS.some((item) => answers[item.id] !== undefined);
+  const savedToday = player.today; // The last game day saved, maybe not today
   return {
     profile: { name: player.name, consentedAt: player.consented_at },
     quizProgress: { answers, index: resumeIndex(SHORT_FORM_ITEMS, answers) },
@@ -175,12 +178,10 @@ export function restoredData(
           }
         : null,
     checkIns,
-    today: player.today?.day === currentDay ? player.today : null,
-    shownQuestIds: [
-      ...new Set([
-        ...checkIns.map((checkIn) => checkIn.questId),
-        ...(player.today?.quests.map((quest) => quest.questId) ?? []),
-      ]),
+    today: savedToday?.day === currentDay ? savedToday : null,
+    shownQuests: [
+      ...checkIns.map((checkIn) => ({ questId: checkIn.questId, day: checkIn.day })),
+      ...(savedToday?.quests.map((quest) => ({ questId: quest.questId, day: savedToday.day })) ?? []),
     ],
   };
 }

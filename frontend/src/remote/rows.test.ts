@@ -178,8 +178,10 @@ describe('restoredData', () => {
     );
     expect(data.checkIns.map((c) => c.questId)).toEqual(['soc-01', 'soc-01', 'cur-01']);
     expect(data.checkIns[0].createdAt).toBe('2026-11-03T10:00:00.000Z');
-    // Then today's quests, which count as shown too.
-    expect(data.shownQuestIds).toEqual(['soc-01', 'cur-01', 'war-01', 'soc-03', 'dis-02']);
+    // Each with its game day, then the saved day's quests, which count as shown too.
+    expect(data.shownQuests).toEqual(
+      ['soc-01', 'soc-01', 'cur-01', 'war-01', 'soc-03', 'dis-02'].map((questId) => ({ questId, day: '2026-11-07' })),
+    );
   });
 
   it('keeps today\'s quests on the same game day, with the swap and check-ins', () => {
@@ -189,7 +191,7 @@ describe('restoredData', () => {
   it('drops today\'s quests on a new game day, so a new set is picked', () => {
     const data = restoredData(player, [], '2026-11-08');
     expect(data.today).toBeNull();
-    expect(data.shownQuestIds).toContain('soc-03');
+    expect(data.shownQuests).toContainEqual({ questId: 'soc-03', day: '2026-11-07' });
   });
 
   it('resumes the quiz at the first unanswered item', () => {

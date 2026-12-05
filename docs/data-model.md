@@ -81,7 +81,7 @@ These localStorage keys all start with `me-online:`.
 | `character` | Scores, sides, and when the full test was done |
 | `playerSetup` | Self-check answers, quest style, and focus attributes |
 | `today` | Today's quests, swap, and finished quests |
-| `shownQuestIds` | Quests shown this week, so none repeat |
+| `shownQuests` | Every quest shown on Today, including swapped-out ones, with its game day. Quests from the last 7 days are not drawn again. (Sprint 1 used `shownQuestIds`, without days, which is now ignored.) |
 | `checkIns` | Every check-in, oldest first |
 | `language` | `zh` or `en`, the interface language |
 | `syncState` | The Supabase user the uploads belong to, and how many check-ins have been uploaded |

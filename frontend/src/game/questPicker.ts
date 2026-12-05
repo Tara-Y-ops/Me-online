@@ -9,9 +9,11 @@
 // - A neutral attribute has no opposite side: both poles count as home, and
 //   if it is a focus attribute, either pole can also be a stretch quest.
 // - The three quests cover at least two attributes.
-// - Quests shown earlier in the test week are not repeated.
+// - Quests shown in the last 7 game days are not repeated (see recentQuestIds).
+//   If no stretch quest is left, that slot gets a home quest instead.
 
 import type { AttributeId, Side } from './attributes';
+import { addDays } from './chinaTime';
 import { findQuest, QUESTS, type Quest } from './quests';
 import type { QuestStyle } from './types';
 
@@ -32,7 +34,25 @@ export interface PickContext {
   sides: Record<AttributeId, Side>;
   questStyle: QuestStyle;
   focusAttributes: AttributeId[];
-  usedQuestIds: string[]; // Shown earlier in the test week
+  usedQuestIds: string[]; // Shown in the last 7 game days, from recentQuestIds
+}
+
+// A quest that was shown on the Today board, and the game day it was shown.
+// Swapped-out quests count too.
+export interface ShownQuest {
+  questId: string;
+  day: string;
+}
+
+// How many game days a shown quest is kept out, counting the day it was shown.
+// A quest shown on a Monday can come back the next Monday (PRD v2 FR-2.3).
+export const REPEAT_WINDOW_DAYS = 7;
+
+// The quests shown on `day` or the 6 game days before it.
+export function recentQuestIds(shown: ShownQuest[], day: string): string[] {
+  const firstDay = addDays(day, -(REPEAT_WINDOW_DAYS - 1));
+  // Days are "YYYY-MM-DD", so comparing the strings compares the dates.
+  return shown.filter((item) => item.day >= firstDay && item.day <= day).map((item) => item.questId);
 }
 
 // Returns a random number from 0 (inclusive) to 1 (exclusive), like Math.random.
@@ -45,12 +65,23 @@ export function pickDailyQuests(context: PickContext, random: Random = Math.rand
   const stretchCount = STRETCH_PER_DAY[context.questStyle];
 
   while (daily.length < QUESTS_PER_DAY) {
-    const kind: QuestKind = daily.length < stretchCount ? 'stretch' : 'home';
+    let kind: QuestKind = daily.length < stretchCount ? 'stretch' : 'home';
     const chosen = daily.map((item) => findQuest(item.questId));
     // On the last slot, make sure the day covers at least two attributes.
     const isLastSlot = daily.length === QUESTS_PER_DAY - 1;
     const avoid = isLastSlot ? sharedAttribute(chosen) : undefined;
-    const quest = chooseQuest(poolsFor(kind, context), chosen, context, avoid, random);
+    let quest = chooseQuest(poolsFor(kind, context), chosen, context, avoid, random);
+    // Every stretch quest was shown in the last 7 days. This happens when two
+    // or more attributes are exactly 50, since their quests all count as home.
+    // The slot gets a home quest instead, so nothing repeats.
+    if (!quest && kind === 'stretch') {
+      kind = 'home';
+      quest = chooseQuest(poolsFor(kind, context), chosen, context, avoid, random);
+    }
+    // Never happens: there are always enough home quests (tested).
+    if (!quest) {
+      throw new Error('No quest available');
+    }
     daily.push({ questId: quest.id, kind });
   }
   return daily;
@@ -68,7 +99,17 @@ export function swapQuest(
   // Today's quests, including the one being swapped out, are never picked again.
   const today = daily.map((item) => findQuest(item.questId));
   const others = today.filter((_, i) => i !== index);
-  const quest = chooseQuest(poolsFor(kind, context), today, context, sharedAttribute(others), random);
+  const pools = poolsFor(kind, context);
+  const avoid = sharedAttribute(others);
+  const quest =
+    chooseQuest(pools, today, context, avoid, random) ??
+    // For now, if every quest of this kind was shown in the last 7 days, a
+    // recent one may come back. PR 2.2 replaces this: the swap is not used up
+    // and the app says so (PRD v2 FR-2.4).
+    chooseQuest(pools, today, { ...context, usedQuestIds: [] }, avoid, random);
+  if (!quest) {
+    throw new Error('No quest available');
+  }
   return { questId: quest.id, kind };
 }
 
@@ -90,27 +131,24 @@ function poolsFor(kind: QuestKind, context: PickContext): Quest[][] {
   ];
 }
 
-// Picks one quest at random, trying in this order:
-// 1. Not used this week, and not of the attribute to avoid.
-// 2. Not used this week.
-// 3. Last resort, if the bank runs out: any quest not already picked today.
-// Within each step, earlier pools are preferred.
+// Picks one quest at random that is not picked today and not shown in the
+// last 7 days, trying in this order:
+// 1. Not of the attribute to avoid.
+// 2. Any attribute.
+// Within each step, earlier pools are preferred. Returns undefined if no
+// quest is left.
 function chooseQuest(
   pools: Quest[][],
   today: Quest[],
   context: PickContext,
   avoid: AttributeId | undefined,
   random: Random,
-): Quest {
+): Quest | undefined {
   const todayIds = new Set(today.map((q) => q.id));
   const usedIds = new Set(context.usedQuestIds);
   const isFresh = (q: Quest) => !todayIds.has(q.id) && !usedIds.has(q.id);
 
-  const steps = [
-    (q: Quest) => isFresh(q) && q.attribute !== avoid,
-    isFresh,
-    (q: Quest) => !todayIds.has(q.id),
-  ];
+  const steps = [(q: Quest) => isFresh(q) && q.attribute !== avoid, isFresh];
   for (const step of steps) {
     for (const pool of pools) {
       const candidates = pool.filter(step);
@@ -119,7 +157,7 @@ function chooseQuest(
       }
     }
   }
-  throw new Error('No quest available');
+  return undefined;
 }
 
 // The attribute all given quests share, or undefined if they differ (or none).

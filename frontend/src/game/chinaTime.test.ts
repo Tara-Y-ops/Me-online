@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gameDay, gameWeekStart } from './chinaTime';
+import { addDays, gameDay, gameWeekStart } from './chinaTime';
 
 // Builds a moment from a China-time wall clock reading, e.g. '2026-10-24 04:00'.
 function chinaTime(text: string): Date {
@@ -45,5 +45,13 @@ describe('gameWeekStart', () => {
   it('handles a week that spans two years', () => {
     // 2027-01-01 is a Friday; its week began on Monday 2026-12-28.
     expect(gameWeekStart(chinaTime('2027-01-01 12:00'))).toBe('2026-12-28');
+  });
+});
+
+describe('addDays', () => {
+  it('moves across months and years, forward and back', () => {
+    expect(addDays('2026-10-31', 1)).toBe('2026-11-01');
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2026-11-07', -6)).toBe('2026-11-01');
   });
 });

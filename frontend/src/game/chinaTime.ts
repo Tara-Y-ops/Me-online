@@ -30,6 +30,12 @@ export function gameWeekStart(now: Date = new Date()): string {
   return toDateString(new Date(shifted.getTime() - daysSinceMonday * DAY_MS));
 }
 
+// The game day `count` days after `day` (or before, if count is negative),
+// e.g. addDays("2026-10-31", 1) is "2026-11-01".
+export function addDays(day: string, count: number): string {
+  return toDateString(new Date(Date.parse(day) + count * DAY_MS));
+}
+
 function shiftToGameTime(now: Date): Date {
   return new Date(now.getTime() + GAME_DAY_SHIFT_MS);
 }
