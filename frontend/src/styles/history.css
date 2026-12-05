@@ -32,10 +32,6 @@ button.history-card {
   color: var(--color-muted);
 }
 
-.quest-card .chip-row {
-  margin-top: 12px;
-}
-
 .history-meta .hint {
   margin: 0;
 }

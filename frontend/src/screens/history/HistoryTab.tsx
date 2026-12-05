@@ -1,5 +1,5 @@
 // 16, 17 History tab: past check-ins, newest first, with the date, quest,
-// reaction, note, and tags (PRD FR-7.1). Shows an empty state before the
+// reaction, and note (PRD FR-7.1). Shows an empty state before the
 // first check-in. Tapping a card opens the History detail page.
 
 import { History } from 'lucide-react';
@@ -68,20 +68,7 @@ export function CheckInMeta({ checkIn }: { checkIn: CheckIn }) {
   );
 }
 
-// The player's note in quotes and their tags. Each is left out when empty.
+// The player's note in quotes, left out when empty.
 export function CheckInFeedback({ checkIn }: { checkIn: CheckIn }) {
-  return (
-    <>
-      {checkIn.note && <span className="history-note">{TEXT.historyTab.note(checkIn.note)}</span>}
-      {checkIn.tags.length > 0 && (
-        <span className="chip-row">
-          {checkIn.tags.map((tag) => (
-            <span key={tag} className="chip chip-selected">
-              {tag}
-            </span>
-          ))}
-        </span>
-      )}
-    </>
-  );
+  return checkIn.note ? <span className="history-note">{TEXT.historyTab.note(checkIn.note)}</span> : null;
 }

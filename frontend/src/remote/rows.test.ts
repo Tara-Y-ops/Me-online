@@ -21,7 +21,6 @@ function checkIn(questId: string): CheckIn {
     createdAt: `2026-11-07T10:00:00.000Z`,
     reaction: 'disliked',
     note: '有点累',
-    tags: ['太赶'],
     attribute: 'socialEnergy',
   };
 }
@@ -92,7 +91,6 @@ describe('checkInRow', () => {
       day: '2026-11-07',
       reaction: 'disliked',
       note: '有点累',
-      tags: ['太赶'],
       attribute: 'socialEnergy',
     });
   });

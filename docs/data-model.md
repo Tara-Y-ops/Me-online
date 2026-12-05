@@ -47,7 +47,7 @@ One row per check-in. Rows are never changed after they are saved.
 | `day` | date | Game day, which starts at 4:00 a.m. China time |
 | `reaction` | text | `liked`, `okay`, or `disliked` (FR-3.2) |
 | `note` | text | The player's note, or an empty string |
-| `tags` | text[] | Up to three tags (FR-3.3) |
+| `tags` | text[] | Sprint 1 only: up to three tags. Empty from Sprint 2, since tags were removed (FR-3.1) |
 | `attribute` | text | The quest's attribute |
 | `moved_toward`, `amount`, `capped`, `flipped` | | Sprint 1 only: how the check-in moved the score. Null from Sprint 2, since check-ins no longer change scores |
 | `uploaded_at` | timestamptz | When the row reached Supabase |
