@@ -10,7 +10,7 @@ import { gameDay } from '../game/chinaTime';
 import { findQuest } from '../game/quests';
 import { itemsFor, type QuizForm } from '../game/quizRounds';
 import { canSwap } from '../game/today';
-import type { Character, CheckIn, CheckInForm, PlayerSetup, Profile } from '../game/types';
+import type { Character, CheckIn, CheckInForm, Language, PlayerSetup, Profile } from '../game/types';
 import { getAccountEmail, signOut } from '../remote/auth';
 import { syncToServer } from '../remote/sync';
 import { loadCheckIns, submitCheckIn } from '../storage/checkIns';
@@ -64,11 +64,12 @@ interface MainProps {
   setup: PlayerSetup;
   onCharacterChange: (character: Character) => void; // After a quiz round is finished
   onSetupChange: (setup: PlayerSetup) => void; // After changing the quest style
-  onToggleLanguage: () => void; // From settings
+  language: Language;
+  onChangeLanguage: (language: Language) => void; // From settings
 }
 
 export function Main(props: MainProps) {
-  const { profile, character, setup, onCharacterChange, onSetupChange, onToggleLanguage } = props;
+  const { profile, character, setup, onCharacterChange, onSetupChange, language, onChangeLanguage } = props;
   // The app opens on the Today board (docs/user-flows.md).
   const [tab, setTab] = useState<Tab>('today');
   const [page, setPage] = useState<Page>(TABS);
@@ -228,7 +229,8 @@ export function Main(props: MainProps) {
           onEditStyle={() => setPage({ name: 'questStyle' })}
           onSignIn={() => setPage({ name: 'auth' })}
           onSignOut={signOut}
-          onToggleLanguage={onToggleLanguage}
+          language={language}
+          onChangeLanguage={onChangeLanguage}
         />
       );
 

@@ -52,10 +52,9 @@ function App() {
     setSetup(newSetup);
   }
 
-  // Switches between Chinese and English. Changing this state re-renders
-  // every screen with the new TEXT, without losing the player's place.
-  function toggleLanguage() {
-    const next = language === 'zh' ? 'en' : 'zh';
+  // Sets the interface language. Changing this state re-renders every screen
+  // with the new TEXT, without losing the player's place.
+  function changeLanguage(next: Language) {
     saveLanguage(next);
     setLanguage(next);
     setLanguageState(next);
@@ -87,14 +86,15 @@ function App() {
         setup={setup}
         onCharacterChange={setCharacter}
         onSetupChange={saveSetup}
-        onToggleLanguage={toggleLanguage}
+        language={language}
+        onChangeLanguage={changeLanguage}
       />
     );
   }
 
   return (
     <div className="app">
-      {!setup && <LanguageButton onClick={toggleLanguage} />}
+      {!setup && <LanguageButton onClick={() => changeLanguage(language === 'zh' ? 'en' : 'zh')} />}
       {currentScreen()}
     </div>
   );

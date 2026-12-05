@@ -278,7 +278,6 @@ export const ZH = {
     guest: '游客模式',
     general: '通用',
     language: '语言',
-    languageName: '中文', // The current language, in that language
     languageNote: '切换语言不会重新生成已经生成的徽章和章节',
     signOut: '退出登录',
   },

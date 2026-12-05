@@ -293,6 +293,12 @@ button.settings-row {
   text-overflow: ellipsis;
 }
 
+/* A language option under the language row, slightly indented. */
+.settings-option {
+  padding-left: 28px;
+  background: #f7f7f7;
+}
+
 .settings-note {
   margin-top: 6px;
 }
