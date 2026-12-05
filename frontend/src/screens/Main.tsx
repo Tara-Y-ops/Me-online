@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import { BottomNav, type Tab } from '../components/BottomNav';
+import { gameDay } from '../game/chinaTime';
 import { findQuest } from '../game/quests';
 import { canSwap } from '../game/today';
 import type { Character, CheckIn, CheckInForm, PlayerSetup, Profile } from '../game/types';
@@ -72,6 +73,22 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
   useEffect(() => {
     syncToServer();
   }, [today]);
+
+  // If the app was left open past 4:00 a.m., the new game day starts when the
+  // player comes back to it (PRD v2 FR-2.6). Any open page belonged to the old
+  // day's quests, so it closes and Today shows the new set. A note typed but
+  // not submitted is not kept.
+  useEffect(() => {
+    function startNewDay() {
+      if (document.visibilityState === 'visible' && gameDay() !== today.day) {
+        setToday(openToday(character, setup));
+        setPage(TABS);
+        setTab('today');
+      }
+    }
+    document.addEventListener('visibilitychange', startNewDay);
+    return () => document.removeEventListener('visibilitychange', startNewDay);
+  }, [today, character, setup]);
 
   function swap(index: number) {
     setToday(swapTodayQuest(today, index, character, setup));

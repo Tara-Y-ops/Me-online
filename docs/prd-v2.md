@@ -30,7 +30,7 @@ The bottom navigation is **Today / Book / Profile**.
 
 | Page | Content |
 |---|---|
-| Today | Draw button on a new game day, then the three quest cards. Quest detail → check-in → response and badge reveal. |
+| Today | The day's three quest cards. Quest detail → check-in → response and badge reveal. |
 | Book | This week's check-in progress, weekly chapters listed by week, and the entry to History. |
 | Profile | A shared header with background, avatar, name, and a showcase of three badge slots. Below it are two pages, switched by tab or swipe: **Me** (default; Big Five, quiz type and date, retake) and **Badges** (the badge wall). Quest style, focus attributes, account, and language settings open from Profile. |
 
@@ -72,7 +72,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 
 ### FR-2 Daily draw (changes FR-2)
 
-- **FR-2.1** On a new game day, Today shows a "Draw today's quests" button. Tapping it saves the set first, then plays a draw animation that reveals the three cards one by one, with a Skip option. Reloading or leaving during the animation shows the same set.
+- **FR-2.1** On a new game day, the three quests are drawn and saved as soon as the player opens the app, or comes back to it after 4:00 a.m. There is no draw button or animation. Reloading shows the same set.
 - **FR-2.2** The set follows V1 FR-2.1: three different quests covering at least two attributes, with one stretch quest for Comfort and two for Explore, taken from the focus attributes. If the focus attributes cannot fill the stretch quota, stretch quests come from the opposite poles of other attributes.
 - **FR-2.3** Quests come from the player's pool: the hand-written quests plus their AI-written quests (FR-12). The draw never repeats a quest shown in the last 7 game days, counting the day it was shown and including quests swapped out, so a quest shown on a Monday can return the next Monday. If no stretch quest is left, that slot gets a home quest instead. This can happen when two or more attributes are exactly 50, since their quests all count as home.
 - **FR-2.4** A swap keeps the set's rules: stretch replaces stretch and home replaces home. If no stretch quest is left, a stretch quest is swapped for a home quest, as in FR-2.3.
@@ -148,7 +148,8 @@ Neither pole is better than the other. Screens show how far the player leans as 
 
 | Scenario | Expected result |
 |---|---|
-| Tap draw twice, reload, or leave during the animation | Same three quests; swap and check-in status unchanged |
+| Reload or reopen the app on the same game day | Same three quests; swap and check-in status unchanged |
+| Leave the app open past 4:00 a.m., then come back to it | Today shows the new day's quests |
 | Retake the quiz or change quest style after today's draw | Today's set unchanged; the next set uses the new settings |
 | Check in, then leave before the badge image is ready | Check-in counted; one "In progress" badge that updates in place |
 | Submit the same check-in twice | One check-in and one badge |
