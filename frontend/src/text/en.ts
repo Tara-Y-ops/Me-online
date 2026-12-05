@@ -23,15 +23,13 @@ export const EN: Text = {
 
   tabs: {
     today: 'Today',
-    character: 'Character',
-    map: 'Map',
-    history: 'History',
+    book: 'Book',
+    profile: 'Profile',
   },
   screenTitles: {
     today: "Today's Quests",
-    character: 'Character',
-    map: 'Preference Map',
-    history: 'History',
+    book: 'Book',
+    profile: 'Profile',
   },
 
   attributeNames: {
@@ -171,23 +169,12 @@ export const EN: Text = {
     done: 'Done',
   },
 
-  mapTab: {
-    locked: (left) => `${count(left, 'more check-in')} to unlock`,
-    progress: (done, total) => `${done} / ${total}`,
-    lockedNote: 'The more you check in, the clearer your likes and dislikes become.',
-    goToday: "Go to today's quests",
-    energizers: 'Energizes you',
-    drainers: 'Drains you',
-    noEnergizers: 'No liked quests yet',
-    noDrainers: 'No disliked quests yet',
-    groupName: (attributeName, poleName) => `${attributeName} · ${poleName}`,
-    likedCount: (n) => `Liked ${count(n, 'time')}`,
-    dislikedCount: (n) => `Disliked ${count(n, 'time')}`,
-    table: 'How each kind of quest felt',
-    unit: 'Number of check-ins',
+  book: {
+    allCheckIns: 'All check-ins',
   },
 
-  historyTab: {
+  history: {
+    title: 'History',
     date: (month, day) => `${MONTHS[month - 1]} ${day}`,
     note: (note) => `“${note}”`,
     emptyTitle: 'No check-ins yet',

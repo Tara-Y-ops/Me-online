@@ -1,0 +1,25 @@
+/* Book tab. */
+
+/* One row that opens a page, such as History: icon, title, hint, arrow. */
+.book-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 0;
+  border: none;
+  border-top: 1px solid #ececec;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.book-entry-title {
+  flex: 1;
+  font-weight: 600;
+}
+
+.book-entry .hint {
+  margin: 0;
+}

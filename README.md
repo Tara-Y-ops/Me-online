@@ -1,6 +1,6 @@
 # Me Online
 
-Me Online is a mobile web app that turns everyday life into a role-playing game, so players can find out what they actually like by trying things for themselves. Each day it gives three small real-world quests. The player tries one, then checks in with Liked, Okay, or Disliked. Each check-in nudges one of five Big Five attributes on their character, and over time a Preference Map shows which kinds of quests give them energy and which drain them.
+Me Online is a mobile web app that turns everyday life into a role-playing game, so players can find out what they actually like by trying things for themselves. Each day it gives three small real-world quests. The player tries one, then checks in with Liked, Okay, or Disliked. A Big Five quiz sets five attributes on their character, which decide which quests stay in their comfort zone and which stretch them.
 
 It is built for undergraduates in mainland China who have mostly followed paths set by school and parents, and who have had little chance to test what they enjoy. The attributes are game values, not a personality assessment.
 
@@ -13,8 +13,8 @@ It is built for undergraduates in mainland China who have mostly followed paths 
 - **Full test.** The optional 60-item BFI-2, which rescores the attributes.
 - **Today board.** Three quests a day that refresh at 4:00 a.m. China time, with one swap a day and no repeats within a week.
 - **Check-ins.** Liked, Okay, or Disliked, with an optional note of up to 200 characters. Check-ins never change scores; only the quiz does.
-- **Preference Map.** Unlocks after 5 check-ins and shows energizers, drainers, and a reaction table.
-- **History.** Past check-ins, newest first, each with a read-only detail page.
+- **Navigation.** Three tabs: Today, Book, and Profile.
+- **History.** Opened from the Book tab. Past check-ins, newest first, each with a read-only detail page.
 - **Edit quest style.** Change the quest style and focus attributes from the Character screen.
 - **Accounts.** Every phone starts as an anonymous player. Email sign-up keeps the data saved so far, and signing in on another phone restores it.
 - **Cloud backup.** Data is saved on the phone first and uploaded to Supabase. Failed uploads retry quietly.
@@ -82,8 +82,8 @@ Me-online/
         ├── screens/      One folder per tab or flow
         │   ├── onboarding/   Welcome, consent, quiz, character setup
         │   ├── today/        Today's quests, detail, check-in, result card
-        │   ├── character/    Character tab and full 60-item test
-        │   ├── map/          Preference Map
+        │   ├── book/         Book tab
+        │   ├── character/    Profile tab and full 60-item test
         │   ├── history/      History and history detail
         │   └── account/      Sign in and sign up
         ├── styles/       One stylesheet per feature, plus shared ones
