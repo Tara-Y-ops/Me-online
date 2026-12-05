@@ -23,10 +23,6 @@ function checkIn(questId: string): CheckIn {
     note: '有点累',
     tags: ['太赶'],
     attribute: 'socialEnergy',
-    movedToward: 'low',
-    amount: 0.1,
-    capped: false,
-    flipped: false,
   };
 }
 
@@ -52,7 +48,6 @@ describe('playerRow', () => {
       full_test_at: null,
       scores: null,
       sides: null,
-      week_start: null,
       today: null,
       self_check: null,
       quest_style: null,
@@ -99,10 +94,6 @@ describe('checkInRow', () => {
       note: '有点累',
       tags: ['太赶'],
       attribute: 'socialEnergy',
-      moved_toward: 'low',
-      amount: 0.1,
-      capped: false,
-      flipped: false,
     });
   });
 });
@@ -131,7 +122,6 @@ describe('restoredData', () => {
   const scores = { curiosity: 60, discipline: 40, socialEnergy: 35.5, warmth: 70, calm: 50 };
   const sides = { curiosity: 'high', discipline: 'low', socialEnergy: 'low', warmth: 'high', calm: 'neutral' } as const;
   const selfCheck = { curiosity: 'yes', discipline: 'no', socialEnergy: 'partly', warmth: 'yes', calm: 'yes' } as const;
-  const weekStart = { week: '2026-11-02', scores: { ...scores, socialEnergy: 35 } };
   const player: SavedPlayerRow = {
     user_id: 'user-1',
     anonymous_id: 'device-1',
@@ -141,7 +131,6 @@ describe('restoredData', () => {
     full_test_at: null,
     scores,
     sides,
-    week_start: weekStart,
     language: 'en',
     today: {
       day: '2026-11-07',
@@ -161,14 +150,13 @@ describe('restoredData', () => {
   };
   const row = (questId: string, createdAt: string) => ({ ...checkInRow('user-1', checkIn(questId)), created_at: createdAt });
 
-  it('restores a player who finished setup, with the weekly start scores', () => {
+  it('restores a player who finished setup', () => {
     const data = restoredData(player, [], DAY);
     expect(data.profile).toEqual({ name: '铃铛', consentedAt: '2026-11-01T00:00:00.000Z' });
     expect(data.character).toEqual({
       scores,
       sides,
       createdAt: '2026-11-01T00:05:00+00:00',
-      weekStart,
     });
     expect(data.setup).toEqual({
       selfCheck,
@@ -186,13 +174,12 @@ describe('restoredData', () => {
       [
         row('cur-01', '2026-11-05T10:00:00+00:00'),
         row('soc-01', '2026-11-03T10:00:00+00:00'),
-        { ...row('soc-01', '2026-11-04T10:00:00+00:00'), amount: '0.5' as unknown as number },
+        row('soc-01', '2026-11-04T10:00:00+00:00'),
       ],
       DAY,
     );
     expect(data.checkIns.map((c) => c.questId)).toEqual(['soc-01', 'soc-01', 'cur-01']);
     expect(data.checkIns[0].createdAt).toBe('2026-11-03T10:00:00.000Z');
-    expect(data.checkIns[1].amount).toBe(0.5);
     // Then today's quests, which count as shown too.
     expect(data.shownQuestIds).toEqual(['soc-01', 'cur-01', 'war-01', 'soc-03', 'dis-02']);
   });

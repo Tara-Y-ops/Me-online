@@ -6,7 +6,7 @@ import { Plus, X } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 import { PageHeader } from '../../components/PageHeader';
 import { REACTION_ICONS, REACTIONS } from '../../components/reactionIcons';
-import type { Reaction } from '../../game/attributeChange';
+import type { Reaction } from '../../game/checkIn';
 import { cleanTags, MAX_NOTE_LENGTH, MAX_TAG_LENGTH, MAX_TAGS } from '../../game/checkIn';
 import type { QuestKind } from '../../game/questPicker';
 import type { Quest } from '../../game/quests';

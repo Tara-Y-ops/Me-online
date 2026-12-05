@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AttributeId } from './attributes';
-import type { Side } from './attributeChange';
+import type { AttributeId, Side } from './attributes';
 import { pickDailyQuests, swapQuest, type DailyQuest, type PickContext } from './questPicker';
 import { findQuest, QUESTS } from './quests';
 

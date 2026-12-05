@@ -3,7 +3,7 @@
 // the result.
 
 import { ATTRIBUTE_IDS, type AttributeId, type Pole } from './attributes';
-import type { Reaction } from './attributeChange';
+import type { Reaction } from './checkIn';
 import { findQuest } from './quests';
 import type { CheckIn } from './types';
 

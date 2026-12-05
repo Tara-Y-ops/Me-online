@@ -11,8 +11,7 @@
 // - The three quests cover at least two attributes.
 // - Quests shown earlier in the test week are not repeated.
 
-import type { AttributeId } from './attributes';
-import type { Side } from './attributeChange';
+import type { AttributeId, Side } from './attributes';
 import { findQuest, QUESTS, type Quest } from './quests';
 import type { QuestStyle } from './types';
 
