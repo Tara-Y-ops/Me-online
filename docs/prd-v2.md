@@ -32,7 +32,7 @@ The bottom navigation is **Today / Book / Profile**.
 |---|---|
 | Today | The day's three quest cards. Quest detail → check-in → response and badge reveal. |
 | Book | This week's check-in progress, weekly chapters listed by week, and the entry to History. |
-| Profile | A shared header with background, avatar, name, and a showcase of three badge slots. Below it are two pages, switched by tab or swipe: **Me** (default; Big Five, quiz type and date, retake) and **Badges** (the badge wall). Quest style, focus attributes, account, and language settings open from Profile. |
+| Profile | A shared header with background, avatar, name, and a showcase of three badge slots. Below it are two pages, switched by tabs: **Me** (default; Big Five, quiz type and date, retake) and **Badges** (the badge wall). Quest style, focus attributes, account, and language settings open from Profile. |
 
 ## Time and Count Rules
 

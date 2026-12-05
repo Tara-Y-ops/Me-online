@@ -83,7 +83,7 @@ Me-online/
         │   ├── onboarding/   Welcome, consent, quiz, character setup
         │   ├── today/        Today's quests, detail, check-in, result card
         │   ├── book/         Book tab
-        │   ├── character/    Profile tab and full 60-item test
+        │   ├── character/    Profile tab (header, Me page) and retake page
         │   ├── history/      History and history detail
         │   └── account/      Sign in and sign up
         ├── styles/       One stylesheet per feature, plus shared ones

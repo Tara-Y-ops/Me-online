@@ -29,7 +29,6 @@ export const EN: Text = {
   screenTitles: {
     today: "Today's Quests",
     book: 'Book',
-    profile: 'Profile',
   },
 
   attributeNames: {
@@ -221,9 +220,17 @@ export const EN: Text = {
     },
   },
 
+  profile: {
+    showcase: 'Showcase',
+    emptySlot: 'Empty',
+    pages: { me: 'Me', badges: 'Badges' },
+    badgesEmpty: 'Your badges will show up here after you check in',
+  },
+
   characterTab: {
     checkInCount: (n) => `${count(n, 'check-in')} so far`,
     quizResult: (form, date) => `${form} · ${date}`,
+    percentNote: 'The percentage shows which side you lean toward. Neither side is better.',
     retake: 'Retake',
     questStyle: (styleTitle) => `Quest style: ${styleTitle}`,
     focus: (attributeNames) => `Exploring: ${attributeNames.join(', ')}`,

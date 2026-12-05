@@ -9,7 +9,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { currentResult, itemsFor, unfinishedRound, type QuizForm } from '../../game/quizRounds';
 import { loadQuizRounds } from '../../storage/quizRounds';
 import { TEXT } from '../../text';
-import { resultLabel } from './CharacterTab';
+import { resultLabel } from './MePage';
 
 const FORMS: QuizForm[] = ['short', 'full'];
 

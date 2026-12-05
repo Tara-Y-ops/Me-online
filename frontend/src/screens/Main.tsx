@@ -19,7 +19,7 @@ import { openToday, swapTodayQuest } from '../storage/todayQuests';
 import { TEXT } from '../text';
 import { AuthScreen } from './account/AuthScreen';
 import { BookTab } from './book/BookTab';
-import { CharacterTab } from './character/CharacterTab';
+import { ProfileTab } from './character/ProfileTab';
 import { RetakeScreen } from './character/RetakeScreen';
 import { HistoryDetail } from './history/HistoryDetail';
 import { HistoryScreen } from './history/HistoryScreen';
@@ -238,7 +238,7 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
             )}
             {tab === 'book' && <BookTab onOpenHistory={() => setPage({ name: 'history' })} />}
             {tab === 'profile' && (
-              <CharacterTab
+              <ProfileTab
                 profile={profile}
                 character={character}
                 setup={setup}
