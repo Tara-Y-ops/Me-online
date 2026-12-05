@@ -131,9 +131,9 @@ describe('pickDailyQuests', () => {
   });
 
   // Every mix of low, high, and exactly 50 on the five attributes, for both
-  // quest styles, over 30 days with one swap a day. Drawn quests never repeat
-  // within 7 days. (Swaps are only recorded here; their rule is PR 2.2.)
-  it('never repeats a drawn quest within 7 days, for any player', () => {
+  // quest styles, over 30 days with one swap a day. Neither drawn nor
+  // swapped-in quests repeat within 7 days.
+  it('never repeats a quest within 7 days, for any player', () => {
     const options: Side[] = ['low', 'high', 'neutral'];
     for (let mix = 0; mix < 3 ** ATTRIBUTE_IDS.length; mix++) {
       const sides = {} as Record<AttributeId, Side>;
@@ -155,6 +155,7 @@ describe('pickDailyQuests', () => {
           const drawn = daily.map((item) => item.questId);
           expect(drawn.filter((id) => context.usedQuestIds.includes(id)), `${mix} ${questStyle} ${day}`).toEqual([]);
           const swapped = swapQuest(daily, n % 3, context, random);
+          expect(context.usedQuestIds, `${mix} ${questStyle} ${day} swap`).not.toContain(swapped.questId);
           shown = [...shown, ...[...drawn, swapped.questId].map((questId) => ({ questId, day }))];
         }
       }
@@ -179,6 +180,16 @@ describe('recentQuestIds', () => {
 });
 
 describe('swapQuest', () => {
+  it('swaps a stretch quest for a home quest when every stretch quest was shown recently', () => {
+    const daily = pickDailyQuests(explorer, seeded(5));
+    const stretchIds = QUESTS.filter((q) => q.pole !== SIDES[q.attribute]).map((q) => q.id);
+    const context = { ...explorer, usedQuestIds: stretchIds };
+    const replacement = swapQuest(daily, 0, context, seeded(5));
+    expect(daily[0].kind).toBe('stretch');
+    expect(replacement.kind).toBe('home');
+    expectValidDay(daily.map((item, i) => (i === 0 ? replacement : item)), context);
+  });
+
   it('replaces a quest with a new one of the same kind', () => {
     for (let seed = 0; seed < 100; seed++) {
       const random = seeded(seed);
