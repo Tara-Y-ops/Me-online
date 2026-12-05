@@ -9,6 +9,7 @@ import type { Reaction } from '../game/checkIn';
 import { REMAINING_ITEMS } from '../game/fullTest';
 import type { QuestKind, ShownQuest } from '../game/questPicker';
 import { SHORT_FORM_ITEMS, type QuizAnswers } from '../game/quiz';
+import type { QuizForm, QuizRound } from '../game/quizRounds';
 import type { TodayState } from '../game/today';
 import type {
   Character,
@@ -27,7 +28,6 @@ export interface PlayerData {
   userId: string;
   anonymousId: string;
   profile: Profile;
-  answers: QuizAnswers;
   character: Character | null;
   setup: PlayerSetup | null;
   today: TodayState | null;
@@ -35,13 +35,14 @@ export interface PlayerData {
 }
 
 // Column names match the files in backend/supabase/migrations.
+// Not sent: quiz_answers and full_test_at, which hold Sprint 1 data and are
+// only read when restoring (see SavedPlayerRow). Quiz rounds have their own
+// table.
 export interface PlayerRow {
   user_id: string;
   anonymous_id: string;
   name: string;
   consented_at: string;
-  quiz_answers: QuizAnswers;
-  full_test_at: string | null;
   scores: Record<AttributeId, number> | null;
   sides: Record<AttributeId, Side> | null;
   today: TodayState | null;
@@ -71,8 +72,6 @@ export function playerRow(data: PlayerData, now: Date): PlayerRow {
     anonymous_id: data.anonymousId,
     name: data.profile.name,
     consented_at: data.profile.consentedAt,
-    quiz_answers: data.answers,
-    full_test_at: character?.fullTestAt ?? null,
     scores: character?.scores ?? null,
     sides: character?.sides ?? null,
     today: data.today,
@@ -97,6 +96,30 @@ export function checkInRow(userId: string, checkIn: CheckIn): CheckInRow {
   };
 }
 
+export interface QuizRoundRow {
+  user_id: string;
+  started_at: string;
+  form: QuizForm;
+  answers: QuizAnswers;
+  item_index: number;
+  completed_at: string | null;
+  scores: Record<AttributeId, number> | null;
+  updated_at: string;
+}
+
+export function quizRoundRow(userId: string, round: QuizRound, now: Date): QuizRoundRow {
+  return {
+    user_id: userId,
+    started_at: round.startedAt,
+    form: round.form,
+    answers: round.answers,
+    item_index: round.index,
+    completed_at: round.completedAt ?? null,
+    scores: round.scores ?? null,
+    updated_at: now.toISOString(),
+  };
+}
+
 // What has reached Supabase so far, saved on the device.
 export interface SyncState {
   userId: string; // The Supabase user the uploads belong to
@@ -118,6 +141,9 @@ export function pendingCheckIns(checkIns: CheckIn[], state: SyncState | null, us
 // back (FR-2.2).
 export interface RestoredData {
   profile: Profile;
+  quizRounds: QuizRound[]; // Oldest first; empty for a Sprint 1 account
+  // Sprint 1 answers. When quizRounds is empty, the app turns these into
+  // rounds the first time it reads them (storage/quizRounds.ts).
   quizProgress: QuizProgress;
   fullTestProgress: QuizProgress | null; // null if the full test was never started
   character: Character | null; // null if the quiz was not finished
@@ -129,13 +155,19 @@ export interface RestoredData {
   shownQuests: ShownQuest[];
 }
 
-// The downloaded players row also has the time it was created.
-export type SavedPlayerRow = PlayerRow & { created_at: string };
+// The downloaded players row also has the time it was created and the
+// Sprint 1 quiz columns.
+export type SavedPlayerRow = PlayerRow & {
+  created_at: string;
+  quiz_answers: QuizAnswers;
+  full_test_at: string | null;
+};
 
 // currentDay is the game day on this phone (see chinaTime.ts).
 export function restoredData(
   player: SavedPlayerRow,
   checkInRows: CheckInRow[],
+  quizRoundRows: QuizRoundRow[],
   currentDay: string,
 ): RestoredData {
   const answers = player.quiz_answers;
@@ -157,6 +189,19 @@ export function restoredData(
   const savedToday = player.today; // The last game day saved, maybe not today
   return {
     profile: { name: player.name, consentedAt: player.consented_at },
+    quizRounds: [...quizRoundRows]
+      .sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at))
+      .map(
+        (row): QuizRound => ({
+          form: row.form,
+          answers: row.answers,
+          index: row.item_index,
+          // Supabase returns times as "+00:00"; saved times use "Z".
+          startedAt: new Date(row.started_at).toISOString(),
+          ...(row.completed_at && { completedAt: new Date(row.completed_at).toISOString() }),
+          ...(row.scores && { scores: row.scores }),
+        }),
+      ),
     quizProgress: { answers, index: resumeIndex(SHORT_FORM_ITEMS, answers) },
     fullTestProgress: startedFullTest ? { answers, index: resumeIndex(REMAINING_ITEMS, answers) } : null,
     character:

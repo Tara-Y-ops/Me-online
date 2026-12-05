@@ -22,7 +22,7 @@ One row per player. It is updated whenever the player's data changes.
 | `anonymous_id` | text | The device ID saved in localStorage |
 | `name` | text | Display name (FR-1.1) |
 | `consented_at` | timestamptz | When the player agreed to join the test (NFR-1) |
-| `quiz_answers` | jsonb | BFI-2 item number → answer from 1 to 5: Sprint 1's quiz and full test, or a new player's first quiz round. To be replaced by a quiz rounds table |
+| `quiz_answers` | jsonb | Sprint 1 only: BFI-2 item number → answer from 1 to 5, for the quiz and full test. No longer written; quiz answers are in `quiz_rounds` |
 | `full_test_at` | timestamptz | Sprint 1 only: when the full 60-item test was finished, or null. No longer set |
 | `scores` | jsonb | Attribute → current score from 0 to 100, set only by the quiz |
 | `sides` | jsonb | Attribute → `low`, `high`, or `neutral` |
@@ -54,19 +54,36 @@ One row per check-in. Rows are never changed after they are saved.
 
 The primary key is `user_id`, `created_at`, and `quest_id`, so uploading the same check-in twice saves it once.
 
+### quiz_rounds
+
+One row per quiz round (FR-1.2, FR-1.3). The app uploads every round on each sync, so an unfinished round's row is updated as the player answers. The latest row with `completed_at` is the current result. Rounds left unfinished stay for the research.
+
+| Column | Type | What it holds |
+| --- | --- | --- |
+| `user_id` | uuid | Supabase user ID |
+| `started_at` | timestamptz | Time on the phone when the round started |
+| `form` | text | `short` (15 items) or `full` (60 items) |
+| `answers` | jsonb | BFI-2 item number → answer from 1 to 5 |
+| `item_index` | integer | The item on screen, so an unfinished round can be resumed |
+| `completed_at` | timestamptz | When the last item was answered, or null while unfinished |
+| `scores` | jsonb | Attribute → score from 0 to 100, set when finished |
+| `updated_at` | timestamptz | When the row was last uploaded |
+
+The primary key is `user_id` and `started_at`. A Sprint 1 player's quiz and full test are turned into finished rounds on their phone and uploaded here.
+
 ## Accounts
 
-Signing up adds an email and password to the phone's anonymous user, so its rows stay the same. Signing in on another phone downloads the `players` row and `check_ins` and writes them to that phone (FR-9.1). If it is still the same game day, the phone keeps that day's quests; otherwise it picks a new set. The phone keeps its own language, since the player picked it on the welcome screen just before signing in; the account's saved language is only for the research.
+Signing up adds an email and password to the phone's anonymous user, so its rows stay the same. Signing in on another phone downloads the `players` row, `check_ins`, and `quiz_rounds` and writes them to that phone (FR-9.1). An unfinished round can be continued there. If it is still the same game day, the phone keeps that day's quests; otherwise it picks a new set. The phone keeps its own language, since the player picked it on the welcome screen just before signing in; the account's saved language is only for the research.
 
 ## Who can see what
 
-- **Player.** Can read, add, and update their own `players` row, and read and add their own `check_ins`. Nobody can delete through the app.
+- **Player.** Can read, add, and update their own `players` row and `quiz_rounds`, and read and add their own `check_ins`. Nobody can delete through the app.
 - **Researcher.** Sees and exports every table from the Supabase dashboard.
 - **Everyone else.** The publishable key in the app is public, but without a signed-in user it opens no rows.
 
 ## Deleting a tester's data
 
-To delete a tester's data on request (NFR-4), find their user under Authentication > Users in the Supabase dashboard and delete it. Their `players` row and `check_ins` are deleted with it. To find the right user, ask the tester for their display name and look it up in `players`.
+To delete a tester's data on request (NFR-4), find their user under Authentication > Users in the Supabase dashboard and delete it. Their `players` row, `check_ins`, and `quiz_rounds` are deleted with it. To find the right user, ask the tester for their display name and look it up in `players`.
 
 ## Data on the phone
 
