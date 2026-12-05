@@ -220,6 +220,16 @@ export const EN: Text = {
     },
   },
 
+  editLook: {
+    title: 'Edit look',
+    cover: 'Cover',
+    avatar: 'Avatar',
+    coverOption: (n) => `Cover ${n}`,
+    avatarOption: (n) => `Avatar ${n}`,
+    presetNote: 'Pick from the presets. Uploading images is not supported.',
+    save: 'Save',
+  },
+
   profile: {
     showcase: 'Showcase',
     emptySlot: 'Empty',

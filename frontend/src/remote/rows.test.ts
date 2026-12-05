@@ -31,6 +31,7 @@ describe('playerRow', () => {
     userId: 'user-1',
     anonymousId: 'device-1',
     profile: { name: '铃铛', consentedAt: '2026-11-01T00:00:00.000Z' },
+    look: null,
     character: null,
     setup: null,
     today: null,
@@ -43,6 +44,8 @@ describe('playerRow', () => {
       anonymous_id: 'device-1',
       name: '铃铛',
       consented_at: '2026-11-01T00:00:00.000Z',
+      cover: null,
+      avatar: null,
       scores: null,
       sides: null,
       today: null,
@@ -52,6 +55,11 @@ describe('playerRow', () => {
       language: 'zh',
       updated_at: NOW.toISOString(),
     });
+  });
+
+  it('saves the picked look as preset IDs', () => {
+    const row = playerRow({ ...base, look: { cover: 'cover-2', avatar: 'avatar-4' } }, NOW);
+    expect([row.cover, row.avatar]).toEqual(['cover-2', 'avatar-4']);
   });
 
   it("saves the phone's current language", () => {
@@ -154,6 +162,8 @@ describe('restoredData', () => {
     consented_at: '2026-11-01T00:00:00.000Z',
     quiz_answers: quizAnswers,
     full_test_at: null,
+    cover: null,
+    avatar: null,
     scores,
     sides,
     language: 'en',
@@ -272,6 +282,12 @@ describe('restoredData', () => {
     ]);
     expect(data.quizRounds[0]).toMatchObject({ answers: quizAnswers, index: 14, scores });
     expect(data.quizRounds[1]).toEqual({ form: 'full', answers: { 1: 3 }, index: 1, startedAt: '2026-11-05T00:00:00.000Z' });
+  });
+
+  it('restores the look only if one was picked', () => {
+    expect(restoredData(player, [], [], DAY).look).toBeNull();
+    const picked = restoredData({ ...player, cover: 'cover-5', avatar: 'avatar-7' }, [], [], DAY);
+    expect(picked.look).toEqual({ cover: 'cover-5', avatar: 'avatar-7' });
   });
 
   it('leaves setup empty if it was not finished', () => {

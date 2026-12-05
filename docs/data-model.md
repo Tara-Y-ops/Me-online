@@ -22,6 +22,7 @@ One row per player. It is updated whenever the player's data changes.
 | `anonymous_id` | text | The device ID saved in localStorage |
 | `name` | text | Display name (FR-1.1) |
 | `consented_at` | timestamptz | When the player agreed to join the test (NFR-1) |
+| `cover`, `avatar` | text | The Profile look the player picked, as preset IDs such as `cover-2` and `avatar-5` (FR-5.1), or null if not picked yet |
 | `quiz_answers` | jsonb | Sprint 1 only: BFI-2 item number → answer from 1 to 5, for the quiz and full test. No longer written; quiz answers are in `quiz_rounds` |
 | `full_test_at` | timestamptz | Sprint 1 only: when the full 60-item test was finished, or null. No longer set |
 | `scores` | jsonb | Attribute → current score from 0 to 100, set only by the quiz |
@@ -93,6 +94,7 @@ These localStorage keys all start with `me-online:`.
 | --- | --- |
 | `anonymousId` | The device ID |
 | `profile` | Name and consent time |
+| `look` | The picked cover and avatar preset IDs. Missing until the player picks; the app then shows the first presets |
 | `quizProgress` | Sprint 1 only: 15-item quiz answers and position. No longer written |
 | `fullTestProgress` | Sprint 1 only: full test answers and position. No longer written |
 | `quizRounds` | Every quiz round, oldest first: 15 or 60 items, answers, position, start and finish times, and scores. Created from the Sprint 1 quiz data the first time it is read |
