@@ -101,6 +101,19 @@ export const EN: Text = {
     full: '60-item full form',
   },
 
+  retake: {
+    title: 'Retake the quiz',
+    current: (result) => `Current result: ${result}`,
+    unfinishedTitle: "There's an unfinished round",
+    unfinishedProgress: (form, answered, total) => `${form} · ${answered} / ${total} answered`,
+    resume: 'Continue',
+    startHeading: 'Start a new round',
+    minutes: { short: 'About 3 minutes', full: 'About 12 minutes, more detailed' },
+    note: "A new round asks every item again. Your current result stays until you finish. Today's quests stay the same; the new result is used from the next 4:00 a.m. refresh.",
+    replaceNote: "Once you start a new round, the unfinished one can't be continued.",
+    start: 'Start',
+  },
+
   result: {
     title: 'Your starting character',
     note: "Neither side is better, just a different style. This is where the game starts, not a diagnosis.",
@@ -211,6 +224,7 @@ export const EN: Text = {
   characterTab: {
     checkInCount: (n) => `${count(n, 'check-in')} so far`,
     quizResult: (form, date) => `${form} · ${date}`,
+    retake: 'Retake',
     questStyle: (styleTitle) => `Quest style: ${styleTitle}`,
     focus: (attributeNames) => `Exploring: ${attributeNames.join(', ')}`,
     edit: 'Edit',

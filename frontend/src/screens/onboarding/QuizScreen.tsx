@@ -1,7 +1,7 @@
 // 04 Quiz: one item per screen with a progress bar. The player can go back
 // but cannot skip an item (FR-1.2, FR-1.3). Every answer is saved right away,
 // so closing the app mid-quiz loses nothing.
-// Used for the 15-item short form and for the rest of the full test (FR-1.6).
+// Used for the onboarding quiz and for retakes, in the 15- or 60-item form.
 
 import { useState } from 'react';
 import { PageHeader } from '../../components/PageHeader';
@@ -15,7 +15,6 @@ const ANSWERS: Answer[] = [1, 2, 3, 4, 5];
 interface QuizScreenProps {
   title: string;
   items: QuizItem[]; // The items to ask, in order
-  answeredBefore?: number; // Items answered earlier, counted in the progress
   loadProgress: () => QuizProgress;
   saveProgress: (progress: QuizProgress) => boolean;
   onExit?: () => void; // When given, the header back arrow leaves the quiz
@@ -23,7 +22,7 @@ interface QuizScreenProps {
 }
 
 export function QuizScreen(props: QuizScreenProps) {
-  const { title, items, answeredBefore = 0, loadProgress, saveProgress, onExit, onFinish } = props;
+  const { title, items, loadProgress, saveProgress, onExit, onFinish } = props;
   // Starts from saved progress, or the first item for a new quiz.
   const [progress, setProgress] = useState(loadProgress);
   const { answers, index } = progress;
@@ -62,11 +61,11 @@ export function QuizScreen(props: QuizScreenProps) {
       <PageHeader title={title} onBack={onExit ?? (index > 0 ? goBack : undefined)} />
 
       <div className="page-body">
-        <p className="hint">{TEXT.quiz.progress(answeredBefore + index + 1, answeredBefore + total)}</p>
+        <p className="hint">{TEXT.quiz.progress(index + 1, total)}</p>
         <div className="progress-bar">
           <div
             className="progress-bar-fill"
-            style={{ width: `${((answeredBefore + index + 1) / (answeredBefore + total)) * 100}%` }}
+            style={{ width: `${((index + 1) / total) * 100}%` }}
           />
         </div>
 

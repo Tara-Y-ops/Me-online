@@ -105,6 +105,20 @@ export const ZH = {
     full: '60 题完整版',
   },
 
+  // Retake the quiz, opened from Profile (FR-1.2)
+  retake: {
+    title: '重新测验',
+    current: (result: string) => `当前结果：${result}`,
+    unfinishedTitle: '有一轮还没做完',
+    unfinishedProgress: (form: string, answered: number, total: number) => `${form} · 已答 ${answered} / ${total}`,
+    resume: '继续',
+    startHeading: '开始新的一轮',
+    minutes: { short: '约 3 分钟', full: '约 12 分钟，结果更细' },
+    note: '新的一轮会重新问所有题目。做完之前，当前结果不会变。今天的任务也不会变，新结果从第二天 4:00 刷新开始用。',
+    replaceNote: '开始新的一轮后，没做完的那一轮就不能再继续了。',
+    start: '开始测验',
+  },
+
   // 05 Initial character
   result: {
     title: '你的初始角色',
@@ -228,6 +242,7 @@ export const ZH = {
     checkInCount: (count: number) => `累计打卡 ${count} 次`,
     // e.g. "15 题简版 · 11月2日": the current result's quiz form and date
     quizResult: (form: string, date: string) => `${form} · ${date}`,
+    retake: '重新测验',
     questStyle: (styleTitle: string) => `任务方向：${styleTitle}`,
     focus: (attributeNames: string[]) => `想多了解：${attributeNames.join('、')}`,
     edit: '修改',

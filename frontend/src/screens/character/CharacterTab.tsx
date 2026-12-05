@@ -1,5 +1,6 @@
 // Profile tab: name, check-in count, the current quiz result (form, date, and
 // the five attribute bars), and the player's quest style (PRD v2 FR-1.3).
+// "重新测验" next to the result opens the retake page (FR-1.2).
 // The top right shows "登录保存进度", or the email once signed up (13, 22),
 // with a sign-out link at the bottom (FR-9.1).
 // The quest style card opens a page to change the style and focus (FR-1.9).
@@ -19,13 +20,15 @@ interface CharacterTabProps {
   setup: PlayerSetup;
   checkInCount: number;
   accountEmail: string | null; // null for an anonymous player
+  onRetake: () => void;
   onEditStyle: () => void;
   onSignIn: () => void;
   onSignOut: () => void;
 }
 
 export function CharacterTab(props: CharacterTabProps) {
-  const { profile, character, setup, checkInCount, accountEmail, onEditStyle, onSignIn, onSignOut } = props;
+  const { profile, character, setup, checkInCount, accountEmail, onRetake, onEditStyle, onSignIn, onSignOut } =
+    props;
   const styleTitle = TEXT.questStyle.options[setup.questStyle].title;
   const focusNames = setup.focusAttributes.map((attribute) => TEXT.attributeNames[attribute]);
   // The latest finished quiz round. The character's scores come from it.
@@ -58,7 +61,13 @@ export function CharacterTab(props: CharacterTabProps) {
         </div>
       </div>
 
-      {result && <p className="hint">{resultLabel(result.form, result.completedAt!)}</p>}
+      <div className="quiz-result-row">
+        {result && <span className="hint">{resultLabel(result.form, result.completedAt!)}</span>}
+        <button type="button" className="text-link" onClick={onRetake}>
+          {TEXT.characterTab.retake}
+          <ChevronRight size={16} aria-hidden="true" />
+        </button>
+      </div>
       <div className="attribute-list">
         {ATTRIBUTE_IDS.map((attribute) => (
           <AttributeBar
@@ -92,7 +101,7 @@ export function CharacterTab(props: CharacterTabProps) {
 }
 
 // e.g. "15 题简版 · 11月2日". The date is the game day the round was finished.
-function resultLabel(form: QuizForm, completedAt: string): string {
+export function resultLabel(form: QuizForm, completedAt: string): string {
   const [, month, day] = gameDay(new Date(completedAt)).split('-').map(Number);
   return TEXT.characterTab.quizResult(TEXT.quizForms[form], TEXT.history.date(month, day));
 }

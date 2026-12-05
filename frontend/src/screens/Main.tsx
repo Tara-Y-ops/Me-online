@@ -8,18 +8,23 @@ import { useEffect, useState } from 'react';
 import { BottomNav, type Tab } from '../components/BottomNav';
 import { gameDay } from '../game/chinaTime';
 import { findQuest } from '../game/quests';
+import { itemsFor, type QuizForm } from '../game/quizRounds';
 import { canSwap } from '../game/today';
 import type { Character, CheckIn, CheckInForm, PlayerSetup, Profile } from '../game/types';
 import { getAccountEmail, signOut } from '../remote/auth';
 import { syncToServer } from '../remote/sync';
 import { loadCheckIns, submitCheckIn } from '../storage/checkIns';
+import { finishRound, resumeOrStartRound, saveRoundProgress, startNewRound } from '../storage/quizRounds';
 import { openToday, swapTodayQuest } from '../storage/todayQuests';
+import { TEXT } from '../text';
 import { AuthScreen } from './account/AuthScreen';
 import { BookTab } from './book/BookTab';
 import { CharacterTab } from './character/CharacterTab';
+import { RetakeScreen } from './character/RetakeScreen';
 import { HistoryDetail } from './history/HistoryDetail';
 import { HistoryScreen } from './history/HistoryScreen';
 import { QuestStyleScreen } from './onboarding/QuestStyleScreen';
+import { QuizScreen } from './onboarding/QuizScreen';
 import { CheckInResultCard } from './today/CheckInResultCard';
 import { CheckInScreen } from './today/CheckInScreen';
 import { QuestDetail } from './today/QuestDetail';
@@ -39,6 +44,9 @@ type Page =
   // returns to that tab.
   | { name: 'history' }
   | { name: 'historyDetail'; index: number }
+  // Retake the quiz from Profile, then answer a round of the chosen form.
+  | { name: 'retake' }
+  | { name: 'retakeQuiz'; form: QuizForm }
   | { name: 'questStyle' }
   | { name: 'auth' };
 
@@ -48,10 +56,11 @@ interface MainProps {
   profile: Profile;
   character: Character;
   setup: PlayerSetup;
+  onCharacterChange: (character: Character) => void; // After a quiz round is finished
   onSetupChange: (setup: PlayerSetup) => void; // After changing the quest style
 }
 
-export function Main({ profile, character, setup, onSetupChange }: MainProps) {
+export function Main({ profile, character, setup, onCharacterChange, onSetupChange }: MainProps) {
   // The app opens on the Today board (docs/user-flows.md).
   const [tab, setTab] = useState<Tab>('today');
   const [page, setPage] = useState<Page>(TABS);
@@ -158,6 +167,37 @@ export function Main({ profile, character, setup, onSetupChange }: MainProps) {
     case 'historyDetail':
       return <HistoryDetail checkIn={checkIns[page.index]} onBack={() => setPage({ name: 'history' })} />;
 
+    case 'retake':
+      return (
+        <RetakeScreen
+          onBack={() => setPage(TABS)}
+          onResume={(form) => setPage({ name: 'retakeQuiz', form })}
+          onStart={(form) => {
+            startNewRound(form);
+            setPage({ name: 'retakeQuiz', form });
+          }}
+        />
+      );
+
+    case 'retakeQuiz':
+      return (
+        <QuizScreen
+          title={TEXT.quizForms[page.form]}
+          items={itemsFor(page.form)}
+          // The round was started on the retake page; this resumes it.
+          loadProgress={() => resumeOrStartRound(page.form)}
+          saveProgress={saveRoundProgress}
+          // Progress is kept, so the round can be continued later.
+          onExit={() => setPage({ name: 'retake' })}
+          // The new result shows on Profile at once. Today's quests stay the
+          // same; the next draw uses it (FR-2.5).
+          onFinish={(answers) => {
+            onCharacterChange(finishRound(answers));
+            setPage(TABS);
+          }}
+        />
+      );
+
     case 'questStyle':
       return (
         <QuestStyleScreen
@@ -204,6 +244,7 @@ export function Main({ profile, character, setup, onSetupChange }: MainProps) {
                 setup={setup}
                 checkInCount={checkIns.length}
                 accountEmail={accountEmail}
+                onRetake={() => setPage({ name: 'retake' })}
                 onEditStyle={() => setPage({ name: 'questStyle' })}
                 onSignIn={() => setPage({ name: 'auth' })}
                 onSignOut={signOut}

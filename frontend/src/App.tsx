@@ -84,6 +84,7 @@ function App() {
         profile={profile}
         character={character}
         setup={setup}
+        onCharacterChange={setCharacter}
         onSetupChange={saveSetup}
       />
     );
