@@ -19,16 +19,14 @@ export const ZH = {
   // Labels in the bottom navigation bar.
   tabs: {
     today: '今日',
-    character: '角色',
-    map: '偏好地图',
-    history: '历史',
+    book: '书',
+    profile: '我的',
   },
   // Page titles at the top of each tab.
   screenTitles: {
     today: '今日任务',
-    character: '角色',
-    map: '偏好地图',
-    history: '历史',
+    book: '书',
+    profile: '我的',
   },
 
   // Attribute names as shown in the wireframes.
@@ -183,25 +181,14 @@ export const ZH = {
     done: '完成',
   },
 
-  // 14, 15 Preference Map tab
-  mapTab: {
-    locked: (left: number) => `再打卡 ${left} 次即可解锁`,
-    progress: (count: number, total: number) => `${count} / ${total}`,
-    lockedNote: '打卡越多，越能看出你喜欢和不喜欢什么。',
-    goToday: '去做今日任务',
-    energizers: '让你充电的',
-    drainers: '让你耗电的',
-    noEnergizers: '还没有喜欢的任务',
-    noDrainers: '还没有不喜欢的任务',
-    groupName: (attributeName: string, poleName: string) => `${attributeName} · ${poleName}`,
-    likedCount: (count: number) => `喜欢 ${count} 次`,
-    dislikedCount: (count: number) => `不喜欢 ${count} 次`,
-    table: '每类任务的感受',
-    unit: '单位：次',
+  // Book tab. Weekly chapters come later; for now it opens History.
+  book: {
+    allCheckIns: '所有打卡',
   },
 
-  // 16, 17 History tab
-  historyTab: {
+  // History, opened from the Book tab
+  history: {
+    title: '历史记录',
     date: (month: number, day: number) => `${month}月${day}日`,
     note: (note: string) => `“${note}”`,
     emptyTitle: '还没有打卡记录',

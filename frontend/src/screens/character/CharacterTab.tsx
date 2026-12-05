@@ -33,7 +33,7 @@ export function CharacterTab(props: CharacterTabProps) {
   return (
     <>
       <div className="screen-title-row">
-        <h1 className="screen-title">{TEXT.screenTitles.character}</h1>
+        <h1 className="screen-title">{TEXT.screenTitles.profile}</h1>
         {accountEmail ? (
           <span className="account-link">
             <CircleCheck size={18} aria-hidden="true" />

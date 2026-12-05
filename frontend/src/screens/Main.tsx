@@ -1,8 +1,8 @@
-// The app after onboarding: the four tabs with the bottom navigation bar,
-// and the full-screen pages opened from them. Today's quests and the
-// check-ins live here so all these pages share them.
-// Each tab and its pages live in their own folder: today/, character/,
-// map/, history/, and account/.
+// The app after onboarding: the three tabs (Today, Book, Profile) with the
+// bottom navigation bar, and the full-screen pages opened from them. Today's
+// quests and the check-ins live here so all these pages share them.
+// Each tab and its pages live in their own folder: today/, book/, history/,
+// character/ (the Profile tab), and account/.
 
 import { useEffect, useState } from 'react';
 import { BottomNav, type Tab } from '../components/BottomNav';
@@ -14,11 +14,11 @@ import { syncToServer } from '../remote/sync';
 import { loadCheckIns, submitCheckIn } from '../storage/checkIns';
 import { openToday, swapTodayQuest } from '../storage/todayQuests';
 import { AuthScreen } from './account/AuthScreen';
+import { BookTab } from './book/BookTab';
 import { CharacterTab } from './character/CharacterTab';
 import { FullTestScreen } from './character/FullTestScreen';
 import { HistoryDetail } from './history/HistoryDetail';
-import { HistoryTab } from './history/HistoryTab';
-import { PreferenceMapTab } from './map/PreferenceMapTab';
+import { HistoryScreen } from './history/HistoryScreen';
 import { QuestStyleScreen } from './onboarding/QuestStyleScreen';
 import { CheckInResultCard } from './today/CheckInResultCard';
 import { CheckInScreen } from './today/CheckInScreen';
@@ -35,6 +35,9 @@ type Page =
   | { name: 'checkIn'; index: number; from: 'tabs' | 'questDetail' }
   // The check-in just saved, shown until "完成" is tapped.
   | { name: 'result'; checkIn: CheckIn }
+  // Opened from the Book tab, or from Today when all quests are done; back
+  // returns to that tab.
+  | { name: 'history' }
   | { name: 'historyDetail'; index: number }
   | { name: 'fullTest' }
   | { name: 'questStyle' }
@@ -125,8 +128,21 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
       );
     }
 
+    case 'history':
+      return (
+        <HistoryScreen
+          checkIns={checkIns}
+          onOpen={(index) => setPage({ name: 'historyDetail', index })}
+          onBack={() => setPage(TABS)}
+          onGoToday={() => {
+            setPage(TABS);
+            setTab('today');
+          }}
+        />
+      );
+
     case 'historyDetail':
-      return <HistoryDetail checkIn={checkIns[page.index]} onBack={() => setPage(TABS)} />;
+      return <HistoryDetail checkIn={checkIns[page.index]} onBack={() => setPage({ name: 'history' })} />;
 
     case 'fullTest':
       return (
@@ -175,10 +191,11 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
                 onOpen={(index) => setPage({ name: 'questDetail', index })}
                 onCheckIn={(index) => setPage({ name: 'checkIn', index, from: 'tabs' })}
                 onSwap={swap}
-                onViewHistory={() => setTab('history')}
+                onViewHistory={() => setPage({ name: 'history' })}
               />
             )}
-            {tab === 'character' && (
+            {tab === 'book' && <BookTab onOpenHistory={() => setPage({ name: 'history' })} />}
+            {tab === 'profile' && (
               <CharacterTab
                 profile={profile}
                 character={character}
@@ -191,14 +208,6 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
                 onSignOut={signOut}
               />
             )}
-            {tab === 'history' && (
-              <HistoryTab
-                checkIns={checkIns}
-                onOpen={(index) => setPage({ name: 'historyDetail', index })}
-                onGoToday={() => setTab('today')}
-              />
-            )}
-            {tab === 'map' && <PreferenceMapTab checkIns={checkIns} onGoToday={() => setTab('today')} />}
           </main>
           <BottomNav current={tab} onChange={setTab} />
         </>

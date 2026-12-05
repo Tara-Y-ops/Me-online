@@ -1,16 +1,15 @@
-// Bottom navigation bar linking the four main pages (see docs/user-flows.md).
+// Bottom navigation bar linking the three main pages (PRD v2 "Pages").
 
-import { History, House, Map as MapIcon, User } from 'lucide-react';
+import { BookOpen, House, User } from 'lucide-react';
 import { TEXT } from '../text';
 
-export type Tab = 'today' | 'character' | 'map' | 'history';
+export type Tab = 'today' | 'book' | 'profile';
 
 // Tabs in display order, each with its icon.
 const TABS = [
   { id: 'today', icon: House },
-  { id: 'character', icon: User },
-  { id: 'map', icon: MapIcon },
-  { id: 'history', icon: History },
+  { id: 'book', icon: BookOpen },
+  { id: 'profile', icon: User },
 ] as const;
 
 interface BottomNavProps {

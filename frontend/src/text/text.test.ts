@@ -28,14 +28,11 @@ describe('English text', () => {
   });
 
   it('uses singular and plural correctly', () => {
-    expect(EN.mapTab.locked(1)).toBe('1 more check-in to unlock');
-    expect(EN.mapTab.locked(4)).toBe('4 more check-ins to unlock');
-    expect(EN.mapTab.likedCount(1)).toBe('Liked 1 time');
     expect(EN.characterTab.checkInCount(0)).toBe('0 check-ins so far');
   });
 
   it('formats dates and lists in English', () => {
-    expect(EN.historyTab.date(11, 14)).toBe('Nov 14');
+    expect(EN.history.date(11, 14)).toBe('Nov 14');
     expect(EN.characterTab.focus(['Openness', 'Agreeableness'])).toBe('Exploring: Openness, Agreeableness');
   });
 });
