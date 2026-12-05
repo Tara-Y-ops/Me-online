@@ -1,6 +1,6 @@
 # Data Model
 
-This page lists what Me Online stores, where, and who can see it. It covers Sprint 1.
+This page lists what Me Online stores, where, and who can see it. It covers Sprint 1 and the Sprint 2 data added so far.
 
 ## Where data lives
 
