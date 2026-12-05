@@ -6,7 +6,7 @@ This document replaces the [V1 PRD](prd.md) for Sprint 2 and can be read on its 
 
 ### In scope for Sprint 2
 
-- A daily draw of three quests from the hand-written pool, with one swap a day.
+- A daily draw of three quests, with one swap a day, from the hand-written pool plus AI-written quests added for each player.
 - Check-in with a required reaction and an optional note. Tags are removed.
 - An AI response and an AI badge (image, name, description) for every check-in.
 - A Profile with a shared header, a three-badge showcase, the Big Five, and the badge wall.
@@ -22,7 +22,7 @@ This document replaces the [V1 PRD](prd.md) for Sprint 2 and can be read on its 
 - **Preference clues:** patterns found from repeated likes or dislikes, which the player confirms and which then shape later quests.
 - **Next stop:** a direction picked at the end of a chapter that steers the next week's quests. Sprint 2 keeps only the "Ideas for next week" text in FR-10.4.
 
-**Not planned:** coins, XP levels, pets, free building, sharing, leaderboards, and AI-written quests.
+**Not planned:** coins, XP levels, pets, free building, sharing, and leaderboards.
 
 ## Pages
 
@@ -74,10 +74,18 @@ Neither pole is better than the other. Screens show how far the player leans as 
 
 - **FR-2.1** On a new game day, Today shows a "Draw today's quests" button. Tapping it saves the set first, then plays a draw animation that reveals the three cards one by one, with a Skip option. Reloading or leaving during the animation shows the same set.
 - **FR-2.2** The set follows V1 FR-2.1: three different quests covering at least two attributes, with one stretch quest for Comfort and two for Explore, taken from the focus attributes. If the focus attributes cannot fill the stretch quota, stretch quests come from the opposite poles of other attributes.
-- **FR-2.3** Quests come from the hand-written pool. The draw avoids quests shown in the last 7 game days, including quests swapped out. If the pool runs short, it uses the quests shown least recently and marks them "Revisit".
-- **FR-2.4** A swap keeps the set's rules: stretch replaces stretch and home replaces home. If no valid replacement exists, the swap is not used up and the app says so.
+- **FR-2.3** Quests come from the player's pool: the hand-written quests plus their AI-written quests (FR-12). The draw never repeats a quest shown in the last 7 game days, counting the day it was shown and including quests swapped out, so a quest shown on a Monday can return the next Monday. If no stretch quest is left, that slot gets a home quest instead. This can happen when two or more attributes are exactly 50, since their quests all count as home.
+- **FR-2.4** A swap keeps the set's rules: stretch replaces stretch and home replaces home. If no stretch quest is left, a stretch quest is swapped for a home quest, as in FR-2.3.
 - **FR-2.5** Changes to quest style, focus attributes, or the quiz result apply from the next set that has not been drawn yet. Today's set does not change.
-- **FR-2.6** Unfinished quests expire when the game day ends. A check-in submitted after its quest expired, such as from a page left open past 4:00 a.m., is refused, and any note the player typed is kept as a draft.
+- **FR-2.6** Unfinished quests expire when the game day ends, and Today starts the new day at 4:00 a.m. A note that was typed but not submitted is not kept.
+
+### FR-12 AI-written quests (new)
+
+- **FR-12.1** AI writes new quests in the same form as the hand-written ones: an attribute and pole, a title, how to do it, when it counts as done, and the estimated minutes. Each quest is written in both Chinese and English, so the language switch works for it (FR-8.1).
+- **FR-12.2** Each player has their own pool: the hand-written quests plus the AI quests written for them. The draw and swap rules in FR-2 apply to the whole pool, so a new quest is drawn like any other.
+- **FR-12.3** New quests are based on the player's check-ins: the quests they did, their reactions, and their notes. They are new activities, not rewordings of quests already in the pool. Each one is safe, legal, free or low cost, and can be done in one day.
+- **FR-12.4** Quests are written in the background, so the draw never waits for them. Every Monday at 4:00 a.m., the weekly job adds two new quests for each of the 10 poles. Until a player's first Monday, the pool is the hand-written quests only.
+- **FR-12.5** A quest that fails to be written is retried (FR-11.1). AI quests follow the tone rules in FR-11.2.
 
 ### FR-3 Check-in and reward (changes FR-3)
 
@@ -123,17 +131,17 @@ Neither pole is better than the other. Screens show how far the player leans as 
 ### FR-8 Language (changes FR-8)
 
 - **FR-8.1** The interface, quests, and quiz are available in Chinese and English, with a one-tap switch.
-- **FR-8.2** AI content is written in the language saved in the player's profile when the content is created. Switching language does not redraw quests or recreate badges or chapters.
+- **FR-8.2** AI content is written in the language saved in the player's profile when the content is created. AI quests are the exception: they are written in both languages (FR-12.1). Switching language does not redraw quests or recreate badges or chapters.
 
 ### FR-9 Data and sync (changes FR-9)
 
-- **FR-9.1** Guest mode, sign-in, sync, privacy, and data deletion stay as in V1. The new data also belongs to the player: daily sets and swaps, quiz rounds, the showcase, badge status, AI responses, and chapters.
+- **FR-9.1** Guest mode, sign-in, sync, privacy, and data deletion stay as in V1. The new data also belongs to the player: daily sets and swaps, quiz rounds, the showcase, badge status, AI responses, chapters, and AI quests.
 - **FR-9.2** Offline, check-ins on quests already drawn are saved on the device and marked as waiting to sync. The result shows "Saved. Will sync when you're online", and the badge shows "In progress" until it is created. Retries do not change the check-in time or count the check-in twice. Drawing quests, creating AI content, and restoring on a new device need a connection.
 - **FR-9.3** If a check-in syncs after its week has ended and brings the week to 3 check-ins, that week's chapter is created. If the chapter already exists, the check-in is listed in a "Synced later" section at the end of the chapter, with a link to it. The chapter text is not rewritten, and the week's check-in count in the contents is updated.
 
 ### FR-11 AI content (new)
 
-- **FR-11.1** Responses, badges, and chapters retry on their own in the background. The player sees no error, and a failure never blocks the daily quests or loses a check-in.
+- **FR-11.1** Responses, badges, chapters, and AI quests retry on their own in the background. The player sees no error, and a failure never blocks the daily quests or loses a check-in.
 - **FR-11.2** AI content describes only what the player did and wrote. It does not label the player's personality, judge either pole as better, treat the number of check-ins as how much the player likes something, or guess reasons the player did not write.
 
 ## Acceptance Criteria
@@ -144,7 +152,8 @@ Neither pole is better than the other. Screens show how far the player leans as 
 | Retake the quiz or change quest style after today's draw | Today's set unchanged; the next set uses the new settings |
 | Check in, then leave before the badge image is ready | Check-in counted; one "In progress" badge that updates in place |
 | Submit the same check-in twice | One check-in and one badge |
-| Check in after 4:00 a.m. on a quest from the day before | Refused; the note is kept as a draft |
+| Every stretch quest was shown in the last 7 days | The draw or swap gives a home quest; nothing repeats |
+| The weekly job runs on Monday at 4:00 a.m. | Two new AI quests for each pole join the player's pool and can be drawn from that day |
 | Check-ins on Sunday night and Monday at 3:59 a.m. | Count for the week that just ended; 4:00 a.m. counts for the new week |
 | A finished week with 1 or 2 check-ins | No chapter; the week shows "Not unlocked" |
 | Three check-ins on one day and none on other days | The week unlocks a chapter |
@@ -159,7 +168,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 
 - **NFR-1 Performance.** The Today board loads in under 2 seconds on a normal phone connection. The check-in response starts streaming within 3 seconds, and a badge image is usually ready within 60 seconds.
 - **NFR-2 Reliability.** If an upload or AI request fails, the data stays on the device or server and is retried. Nothing is lost.
-- **NFR-3 Data deletion.** After the test, a tester's data, including badges, images, and chapters, is deleted on request.
+- **NFR-3 Data deletion.** After the test, a tester's data, including badges, images, chapters, and AI quests, is deleted on request.
 - **NFR-4 Access.** Every service the app uses, including the AI models, works from mainland China without a VPN.
 
 ## Technical Approach
@@ -167,7 +176,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 - **Front end.** React with TypeScript.
 - **Back end and data.** Supabase (PostgreSQL, Auth, row-level security, Storage for badge images).
 - **AI.** Calls go through Supabase Edge Functions so API keys never reach the browser. The text and image models are to be chosen early in Sprint 2. They must meet NFR-4 and support both Chinese and English.
-- **Weekly chapters.** A scheduled job runs every Monday at 4:00 a.m. China time and creates chapters for the week that just ended. It also picks up chapters that failed or became due after a late sync.
+- **Weekly job.** A scheduled job runs every Monday at 4:00 a.m. China time. It creates chapters for the week that just ended and writes each player's new AI quests. It also picks up chapters and quests that failed, or chapters that became due after a late sync.
 - **Hosting.** Vercel.
 - **Language.** Interface text comes from Chinese and English translation files.
 - **Testing.** Unit tests for game-day and week boundaries, draw and swap rules, and duplicate-free check-ins, plus one end-to-end test of the check-in flow (moved from Sprint 1).
@@ -182,6 +191,7 @@ The Sprint 2 test runs for one week, from Monday 4:00 a.m. to the next Monday 4:
 
 - Three showcase slots.
 - A 7-day window before quests repeat.
+- Two new AI quests per pole each week, written on Monday.
 - Up to three sentences per chapter part.
 - The check-in response starts within 3 seconds, and badge images are ready within 60 seconds.
 
