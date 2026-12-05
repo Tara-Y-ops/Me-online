@@ -26,7 +26,6 @@ export const ZH = {
   screenTitles: {
     today: '今日任务',
     book: '书',
-    profile: '我的',
   },
 
   // Attribute names as shown in the wireframes.
@@ -238,10 +237,19 @@ export const ZH = {
   },
 
   // 13 Character tab
+  // Profile tab: the shared header and its two pages (FR-5.1)
+  profile: {
+    showcase: '展示位',
+    emptySlot: '空位',
+    pages: { me: '我', badges: '徽章' },
+    badgesEmpty: '打卡之后，徽章会出现在这里',
+  },
+
   characterTab: {
     checkInCount: (count: number) => `累计打卡 ${count} 次`,
     // e.g. "15 题简版 · 11月2日": the current result's quiz form and date
     quizResult: (form: string, date: string) => `${form} · ${date}`,
+    percentNote: '百分比表示更偏向哪一边，两边没有好坏',
     retake: '重新测验',
     questStyle: (styleTitle: string) => `任务方向：${styleTitle}`,
     focus: (attributeNames: string[]) => `想多了解：${attributeNames.join('、')}`,
