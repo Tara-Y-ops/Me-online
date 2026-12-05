@@ -49,7 +49,10 @@
   gap: 16px;
 }
 
+/* position: relative keeps the avatar drawn above the cover, which is
+   positioned too (for the gear). */
 .profile-identity .avatar {
+  position: relative;
   margin-top: -32px;
 }
 
