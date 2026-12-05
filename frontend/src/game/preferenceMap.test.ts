@@ -5,8 +5,8 @@ import { buildPreferenceMap, checkInsToUnlock, type MapCheckIn } from './prefere
 // Quests used below: cur-01, cur-02 are Curiosity high; cur-05 is Curiosity
 // low; soc-01, soc-02 are Social Energy high; dis-01 is Discipline high;
 // dis-05 is Discipline low; cal-05 is Calm low.
-function checkIn(questId: string, reaction: Reaction, tags: string[] = []): MapCheckIn {
-  return { questId, reaction, tags };
+function checkIn(questId: string, reaction: Reaction): MapCheckIn {
+  return { questId, reaction };
 }
 
 // Short labels like "socialEnergy-high", in list order.
@@ -91,28 +91,6 @@ describe('buildPreferenceMap', () => {
     ]);
     expect(map.energizers).toHaveLength(3);
     expect(map.groups).toHaveLength(4);
-  });
-
-  it('keeps liked and disliked tags apart and ignores tags on okay', () => {
-    const map = buildPreferenceMap([
-      checkIn('soc-01', 'liked', ['聊天']),
-      checkIn('soc-02', 'disliked', ['尴尬']),
-      checkIn('soc-01', 'okay', ['一般']),
-    ]);
-    expect(map.groups[0].likedTags).toEqual(['聊天']);
-    expect(map.groups[0].dislikedTags).toEqual(['尴尬']);
-  });
-
-  it('shows the three most used tags, newest first on ties', () => {
-    const map = buildPreferenceMap([
-      checkIn('soc-01', 'liked', ['聊天', '新朋友']),
-      checkIn('soc-02', 'liked', ['聊天', '吃饭']),
-      checkIn('soc-01', 'liked', ['音乐', '吃饭']),
-      checkIn('soc-02', 'liked', ['紧张']),
-    ]);
-    // 聊天 and 吃饭 are used twice; 吃饭 was used more recently. Of the tags
-    // used once, 紧张 is the newest.
-    expect(map.groups[0].likedTags).toEqual(['吃饭', '聊天', '紧张']);
   });
 
   it('orders the table like the Character tab, high pole first', () => {

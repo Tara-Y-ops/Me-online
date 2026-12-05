@@ -74,7 +74,7 @@ export const EN: Text = {
     title: 'Before you start',
     heading: 'This is a one-week test',
     paragraphs: [
-      'Only you and the researcher can see your check-ins, notes, and tags. They are never made public or shared.',
+      'Only you and the researcher can see your check-ins and notes. They are never made public or shared.',
       'After the test, you can ask for all your data to be deleted at any time.',
       'The results are game values, not a personality diagnosis.',
     ],
@@ -157,13 +157,11 @@ export const EN: Text = {
 
   checkIn: {
     title: 'Check in',
-    feeling: 'How did it feel?',
+    feeling: 'How did it feel? (required)',
     reactions: { liked: 'Liked', okay: 'Okay', disliked: 'Disliked' },
-    why: 'Why? (optional)',
-    notePlaceholder: 'One sentence is enough…',
-    tags: 'Tags (up to 3, optional)',
-    addTag: 'Add',
-    removeTag: (tag) => `Remove tag ${tag}`,
+    note: 'Want to say more? (optional)',
+    notePlaceholder: 'Did anything surprise you while doing it?',
+    noteUse: 'What you write is used for badges and weekly chapters',
     save: 'Save check-in',
   },
 
@@ -183,7 +181,6 @@ export const EN: Text = {
     noEnergizers: 'No liked quests yet',
     noDrainers: 'No disliked quests yet',
     groupName: (attributeName, poleName) => `${attributeName} · ${poleName}`,
-    tags: (tags) => `Tags: ${tags.join(' · ')}`,
     likedCount: (n) => `Liked ${count(n, 'time')}`,
     dislikedCount: (n) => `Disliked ${count(n, 'time')}`,
     table: 'How each kind of quest felt',

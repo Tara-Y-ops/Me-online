@@ -74,7 +74,7 @@ export const ZH = {
     title: '参加测试前',
     heading: '这是一个为期一周的小测试',
     paragraphs: [
-      '你的打卡、备注和标签只有你和研究者能看到，不会公开或分享给其他人。',
+      '你的打卡和备注只有你和研究者能看到，不会公开或分享给其他人。',
       '测试结束后，你可以随时要求删除全部数据。',
       '这些结果是游戏数值，不是人格诊断。',
     ],
@@ -165,16 +165,14 @@ export const ZH = {
     checkIn: '我做到了，去打卡',
   },
 
-  // 09 Check-in
+  // Check-in
   checkIn: {
     title: '打卡',
-    feeling: '感觉怎么样？',
+    feeling: '感觉怎么样？（必选）',
     reactions: { liked: '喜欢', okay: '还行', disliked: '不喜欢' },
-    why: '为什么？（选填）',
-    notePlaceholder: '写一句就好……',
-    tags: '标签（最多 3 个，选填）',
-    addTag: '添加',
-    removeTag: (tag: string) => `删除标签 ${tag}`,
+    note: '想多说一点吗？（选填）',
+    notePlaceholder: '做的时候，有什么让你意外的吗？',
+    noteUse: '写下的话会用来生成徽章和每周章节',
     save: '保存打卡',
   },
 
@@ -196,7 +194,6 @@ export const ZH = {
     noEnergizers: '还没有喜欢的任务',
     noDrainers: '还没有不喜欢的任务',
     groupName: (attributeName: string, poleName: string) => `${attributeName} · ${poleName}`,
-    tags: (tags: string[]) => `标签：${tags.join(' · ')}`,
     likedCount: (count: number) => `喜欢 ${count} 次`,
     dislikedCount: (count: number) => `不喜欢 ${count} 次`,
     table: '每类任务的感受',

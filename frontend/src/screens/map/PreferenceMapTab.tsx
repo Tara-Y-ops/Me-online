@@ -69,7 +69,6 @@ function UnlockedMap({ checkIns }: { checkIns: CheckIn[] }) {
             <GroupCard
               key={groupKey(group)}
               group={group}
-              tags={group.likedTags}
               count={TEXT.mapTab.likedCount(group.counts.liked)}
             />
           ))}
@@ -85,7 +84,6 @@ function UnlockedMap({ checkIns }: { checkIns: CheckIn[] }) {
             <GroupCard
               key={groupKey(group)}
               group={group}
-              tags={group.dislikedTags}
               count={TEXT.mapTab.dislikedCount(group.counts.disliked)}
               drainer
             />
@@ -122,16 +120,13 @@ function UnlockedMap({ checkIns }: { checkIns: CheckIn[] }) {
   );
 }
 
-// One energizer or drainer: the kind of quest, its tags, and the count.
+// One energizer or drainer: the kind of quest and the count.
 // Drainers have a dashed border, as in the wireframe.
-function GroupCard(props: { group: PreferenceGroup; tags: string[]; count: string; drainer?: boolean }) {
-  const { group, tags, count, drainer = false } = props;
+function GroupCard(props: { group: PreferenceGroup; count: string; drainer?: boolean }) {
+  const { group, count, drainer = false } = props;
   return (
     <div className={drainer ? 'map-card map-card-drainer' : 'map-card'}>
-      <div>
-        <p className="map-card-name">{groupName(group)}</p>
-        {tags.length > 0 && <p className="hint">{TEXT.mapTab.tags(tags)}</p>}
-      </div>
+      <p className="map-card-name">{groupName(group)}</p>
       <span className="map-card-count">{count}</span>
     </div>
   );

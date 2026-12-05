@@ -1,8 +1,8 @@
 // Saves check-ins on the device. Saving one check-in updates two things
 // together: the check-in list and today's done list. Scores never change
-// (FR-1.4). The note and tag rules are in game/checkIn.ts.
+// (FR-1.4). The note rule is in game/checkIn.ts.
 
-import { cleanNote, cleanTags } from '../game/checkIn';
+import { cleanNote } from '../game/checkIn';
 import { findQuest } from '../game/quests';
 import type { TodayState } from '../game/today';
 import type { CheckIn, CheckInForm } from '../game/types';
@@ -41,7 +41,6 @@ export function submitCheckIn(
     createdAt: now.toISOString(),
     reaction: form.reaction,
     note: cleanNote(form.note),
-    tags: cleanTags(form.tags),
     attribute: quest.attribute,
   };
   saveJson(CHECK_INS_KEY, [...loadCheckIns(), checkIn]);

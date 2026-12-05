@@ -47,7 +47,6 @@ export interface CheckIn {
   createdAt: string; // ISO time
   reaction: Reaction;
   note: string; // May be empty
-  tags: string[]; // Up to three
   attribute: AttributeId; // The quest's attribute
 }
 
@@ -55,5 +54,4 @@ export interface CheckIn {
 export interface CheckInForm {
   reaction: Reaction;
   note: string;
-  tags: string[];
 }

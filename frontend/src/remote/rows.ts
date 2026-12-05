@@ -60,8 +60,8 @@ export interface CheckInRow {
   day: string;
   reaction: Reaction;
   note: string;
-  tags: string[];
   attribute: AttributeId;
+  // Not sent: tags (Sprint 1 only), which keeps its default, an empty list.
 }
 
 export function playerRow(data: PlayerData, now: Date): PlayerRow {
@@ -93,7 +93,6 @@ export function checkInRow(userId: string, checkIn: CheckIn): CheckInRow {
     day: checkIn.day,
     reaction: checkIn.reaction,
     note: checkIn.note,
-    tags: checkIn.tags,
     attribute: checkIn.attribute,
   };
 }
@@ -148,7 +147,6 @@ export function restoredData(
         createdAt: new Date(row.created_at).toISOString(),
         reaction: row.reaction,
         note: row.note,
-        tags: row.tags,
         attribute: row.attribute,
       }),
     );

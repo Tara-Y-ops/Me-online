@@ -104,33 +104,10 @@
   resize: vertical;
 }
 
-.tag-chip {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  cursor: default;
-}
-
-.tag-remove {
-  display: flex;
-  padding: 2px;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
-
-.tag-add {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  border-style: dashed;
-  color: var(--color-muted);
-}
-
-.tag-input {
-  width: 120px;
-  font: inherit;
-  font-size: 15px;
+/* Character count under the note box, on the right. */
+.note-count {
+  margin: 4px 0 0;
+  text-align: right;
 }
 
 /* ---------- Check-in result ---------- */
