@@ -14,11 +14,13 @@ import type { Character, CheckIn, CheckInForm, PlayerSetup, Profile } from '../g
 import { getAccountEmail, signOut } from '../remote/auth';
 import { syncToServer } from '../remote/sync';
 import { loadCheckIns, submitCheckIn } from '../storage/checkIns';
+import { loadLook, saveLook } from '../storage/look';
 import { finishRound, resumeOrStartRound, saveRoundProgress, startNewRound } from '../storage/quizRounds';
 import { openToday, swapTodayQuest } from '../storage/todayQuests';
 import { TEXT } from '../text';
 import { AuthScreen } from './account/AuthScreen';
 import { BookTab } from './book/BookTab';
+import { EditLookScreen } from './character/EditLookScreen';
 import { ProfileTab } from './character/ProfileTab';
 import { RetakeScreen } from './character/RetakeScreen';
 import { HistoryDetail } from './history/HistoryDetail';
@@ -47,6 +49,7 @@ type Page =
   // Retake the quiz from Profile, then answer a round of the chosen form.
   | { name: 'retake' }
   | { name: 'retakeQuiz'; form: QuizForm }
+  | { name: 'editLook' }
   | { name: 'questStyle' }
   | { name: 'auth' };
 
@@ -198,6 +201,19 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
         />
       );
 
+    case 'editLook':
+      return (
+        <EditLookScreen
+          current={loadLook()}
+          onBack={() => setPage(TABS)}
+          onSave={(look) => {
+            saveLook(look);
+            syncToServer();
+            setPage(TABS);
+          }}
+        />
+      );
+
     case 'questStyle':
       return (
         <QuestStyleScreen
@@ -244,6 +260,8 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
                 setup={setup}
                 checkInCount={checkIns.length}
                 accountEmail={accountEmail}
+                look={loadLook()}
+                onEditLook={() => setPage({ name: 'editLook' })}
                 onRetake={() => setPage({ name: 'retake' })}
                 onEditStyle={() => setPage({ name: 'questStyle' })}
                 onSignIn={() => setPage({ name: 'auth' })}

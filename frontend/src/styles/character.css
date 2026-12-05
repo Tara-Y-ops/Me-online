@@ -2,15 +2,28 @@
 
 /* ---------- Shared header (FR-5.1) ---------- */
 
-/* Gray cover across the full width; the screen's padding is undone. */
+/* The cover across the full width; the screen's padding is undone. Its
+   background is set from the picked preset. "编辑形象" sits bottom right. */
 .profile-cover {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-end;
+  justify-content: flex-end;
   height: 96px;
   margin: -16px -20px 0;
-  background: #ececec;
-  color: var(--color-muted);
+  padding: 10px 20px;
+}
+
+.edit-look-button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-text);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
 
 /* The avatar overlaps the bottom of the cover. */
@@ -67,6 +80,53 @@
   border-radius: 12px;
   color: var(--color-muted);
   font-size: 13px;
+}
+
+/* ---------- Edit look ---------- */
+
+/* Preview: the cover with the avatar on its lower edge. */
+.look-preview {
+  display: flex;
+  align-items: flex-end;
+  height: 96px;
+  margin-bottom: 32px;
+  padding: 0 16px;
+  border-radius: 14px;
+}
+
+.look-preview .avatar {
+  margin-bottom: -32px;
+}
+
+.look-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.look-grid-covers {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.look-grid-avatars {
+  grid-template-columns: repeat(4, 1fr);
+  justify-items: center;
+}
+
+.look-cover {
+  height: 56px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.look-avatar {
+  cursor: pointer;
+}
+
+/* The picked cover or avatar gets a thick dark border. */
+.look-cover[aria-checked='true'],
+.look-avatar[aria-checked='true'] {
+  border: 3px solid var(--color-text);
 }
 
 /* ---------- Me / Badges tabs ---------- */

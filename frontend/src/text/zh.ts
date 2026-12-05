@@ -237,6 +237,17 @@ export const ZH = {
   },
 
   // 13 Character tab
+  // Edit the Profile look: covers and avatars from presets (FR-5.1)
+  editLook: {
+    title: '编辑形象',
+    cover: '背景',
+    avatar: '头像',
+    coverOption: (n: number) => `背景 ${n}`,
+    avatarOption: (n: number) => `头像 ${n}`,
+    presetNote: '只能从预设里选，不支持上传图片',
+    save: '保存',
+  },
+
   // Profile tab: the shared header and its two pages (FR-5.1)
   profile: {
     showcase: '展示位',

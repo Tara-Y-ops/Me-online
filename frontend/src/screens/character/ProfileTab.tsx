@@ -3,6 +3,7 @@
 // both. The Badges page is empty until badges are added (FR-6).
 
 import { useState } from 'react';
+import type { Look } from '../../game/look';
 import type { Profile } from '../../game/types';
 import { TEXT } from '../../text';
 import { MePage, type MePageProps } from './MePage';
@@ -14,14 +15,16 @@ const PAGES: ProfilePage[] = ['me', 'badges'];
 interface ProfileTabProps extends MePageProps {
   profile: Profile;
   checkInCount: number;
+  look: Look;
+  onEditLook: () => void;
 }
 
-export function ProfileTab({ profile, checkInCount, ...meProps }: ProfileTabProps) {
+export function ProfileTab({ profile, checkInCount, look, onEditLook, ...meProps }: ProfileTabProps) {
   const [page, setPage] = useState<ProfilePage>('me');
 
   return (
     <>
-      <ProfileHeader name={profile.name} checkInCount={checkInCount} />
+      <ProfileHeader name={profile.name} checkInCount={checkInCount} look={look} onEditLook={onEditLook} />
 
       <div className="profile-tabs" role="tablist">
         {PAGES.map((value) => (
