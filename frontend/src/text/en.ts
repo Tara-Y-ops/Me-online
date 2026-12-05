@@ -257,7 +257,6 @@ export const EN: Text = {
     guest: 'Guest',
     general: 'General',
     language: 'Language',
-    languageName: 'English',
     languageNote: "Switching language doesn't remake badges or chapters already created",
     signOut: 'Sign out',
   },
