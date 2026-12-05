@@ -130,7 +130,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 
 ### FR-8 Language (changes FR-8)
 
-- **FR-8.1** The interface, quests, and quiz are available in Chinese and English, with a one-tap switch.
+- **FR-8.1** The interface, quests, and quiz are available in Chinese and English. During onboarding, a button at the top of each screen switches the language. After onboarding, the switch is in Settings, opened from Profile.
 - **FR-8.2** AI content is written in the language saved in the player's profile when the content is created. AI quests are the exception: they are written in both languages (FR-12.1). Switching language does not redraw quests or recreate badges or chapters.
 
 ### FR-9 Data and sync (changes FR-9)

@@ -4,7 +4,8 @@
 // 3. Character but no player setup: initial character, self-check, quest style.
 // 4. Setup saved: the main pages (see screens/Main.tsx).
 // Navigation is plain React state (no router library) to keep it simple.
-// The language button sits above every stage.
+// The language button sits above the first three stages. After that, the
+// language is switched in Settings (PRD v2 FR-8.1).
 import { useEffect, useState } from 'react';
 import { LanguageButton } from './components/LanguageButton';
 import { SHORT_FORM_ITEMS, type QuizAnswers } from './game/quiz';
@@ -86,13 +87,14 @@ function App() {
         setup={setup}
         onCharacterChange={setCharacter}
         onSetupChange={saveSetup}
+        onToggleLanguage={toggleLanguage}
       />
     );
   }
 
   return (
     <div className="app">
-      <LanguageButton onClick={toggleLanguage} />
+      {!setup && <LanguageButton onClick={toggleLanguage} />}
       {currentScreen()}
     </div>
   );

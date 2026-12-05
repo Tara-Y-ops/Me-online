@@ -16,7 +16,7 @@ It is built for undergraduates in mainland China who have mostly followed paths 
 - **Navigation.** Three tabs: Today, Book, and Profile.
 - **Profile look.** A cover and an avatar picked from presets, shown at the top of Profile.
 - **History.** Opened from the Book tab. Past check-ins, newest first, each with a read-only detail page.
-- **Edit quest style.** Change the quest style and focus attributes from the Character screen.
+- **Settings.** Opened from the gear on Profile: quest style and focus attributes, sign-in and sync, and the language. During onboarding, a button at the top switches the language.
 - **Accounts.** Every phone starts as an anonymous player. Email sign-up keeps the data saved so far, and signing in on another phone restores it.
 - **Cloud backup.** Data is saved on the phone first and uploaded to Supabase. Failed uploads retry quietly.
 
@@ -84,7 +84,7 @@ Me-online/
         │   ├── onboarding/   Welcome, consent, quiz, character setup
         │   ├── today/        Today's quests, detail, check-in, result card
         │   ├── book/         Book tab
-        │   ├── character/    Profile tab (header, Me page) and retake page
+        │   ├── character/    Profile tab, edit look, retake, and settings
         │   ├── history/      History and history detail
         │   └── account/      Sign in and sign up
         ├── styles/       One stylesheet per feature, plus shared ones

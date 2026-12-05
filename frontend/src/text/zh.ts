@@ -262,10 +262,24 @@ export const ZH = {
     quizResult: (form: string, date: string) => `${form} · ${date}`,
     percentNote: '百分比表示更偏向哪一边，两边没有好坏',
     retake: '重新测验',
-    questStyle: (styleTitle: string) => `任务方向：${styleTitle}`,
-    focus: (attributeNames: string[]) => `想多了解：${attributeNames.join('、')}`,
-    edit: '修改',
-    signIn: '登录保存进度',
+  },
+
+  // Settings, opened from the gear on the Profile cover
+  settings: {
+    title: '设置',
+    open: '打开设置',
+    play: '玩法',
+    questStyle: '任务风格',
+    focus: '关注属性',
+    focusValue: (attributeNames: string[]) => attributeNames.join('、'),
+    playNote: '修改后从第二天 4:00 刷新开始生效',
+    account: '账号',
+    signInSync: '登录与同步',
+    guest: '游客模式',
+    general: '通用',
+    language: '语言',
+    languageName: '中文', // The current language, in that language
+    languageNote: '切换语言不会重新生成已经生成的徽章和章节',
     signOut: '退出登录',
   },
 };

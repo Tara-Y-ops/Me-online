@@ -33,7 +33,7 @@ describe('English text', () => {
 
   it('formats dates and lists in English', () => {
     expect(EN.history.date(11, 14)).toBe('Nov 14');
-    expect(EN.characterTab.focus(['Openness', 'Agreeableness'])).toBe('Exploring: Openness, Agreeableness');
+    expect(EN.settings.focusValue(['Openness', 'Agreeableness'])).toBe('Openness, Agreeableness');
   });
 });
 
@@ -44,6 +44,6 @@ describe('Chinese text', () => {
   });
 
   it('joins a list with the Chinese comma', () => {
-    expect(ZH.characterTab.focus(['开放性', '宜人性'])).toBe('想多了解：开放性、宜人性');
+    expect(ZH.settings.focusValue(['开放性', '宜人性'])).toBe('开放性、宜人性');
   });
 });
