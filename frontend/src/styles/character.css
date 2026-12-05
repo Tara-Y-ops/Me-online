@@ -2,14 +2,16 @@
 
 /* ---------- Shared header (FR-5.1) ---------- */
 
-/* The cover across the full width; the screen's padding is undone. Its
-   background is set from the picked preset. "编辑形象" sits bottom right. */
+/* The cover across the full width, from the very top: it undoes the
+   screen's padding and slides up under the language bar, so the language
+   button sits on it. Its background is set from the picked preset.
+   "编辑形象" sits bottom right. */
 .profile-cover {
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  height: 96px;
-  margin: -16px -20px 0;
+  height: calc(96px + var(--language-bar-height));
+  margin: calc(-16px - var(--language-bar-height)) -20px 0;
   padding: 10px 20px;
 }
 
@@ -26,12 +28,20 @@
   cursor: pointer;
 }
 
-/* The avatar overlaps the bottom of the cover. */
+/* Only the avatar overlaps the bottom of the cover; the name and count sit
+   below the cover. */
 .profile-identity {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 16px;
+}
+
+.profile-identity .avatar {
   margin-top: -32px;
+}
+
+.profile-identity > div:last-child {
+  padding-top: 8px;
 }
 
 .avatar {

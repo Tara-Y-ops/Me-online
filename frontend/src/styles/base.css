@@ -11,6 +11,7 @@
   --color-surface: #ffffff;
   --color-background: #f3f3f3;
   --color-primary: #333333;
+  --language-bar-height: 36px; /* The Chinese / English switch above every screen */
 
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', sans-serif;
