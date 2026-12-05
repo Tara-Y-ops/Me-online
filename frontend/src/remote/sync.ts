@@ -12,6 +12,7 @@ import { getAnonymousId, loadJson, saveJson } from '../storage/localStore';
 import { loadPlayerSetup } from '../storage/playerSetup';
 import { loadProfile } from '../storage/profile';
 import { loadQuizProgress } from '../storage/quizProgress';
+import { loadQuizRounds } from '../storage/quizRounds';
 import { loadSavedToday } from '../storage/todayQuests';
 import { checkInRow, pendingCheckIns, playerRow, type SyncState } from './rows';
 import { ensureSignedIn, supabase } from './supabase';
@@ -55,8 +56,11 @@ async function uploadAll(): Promise<void> {
     return;
   }
 
-  // The full test's answers include the 15 quiz answers.
-  const answers = { ...loadQuizProgress().answers, ...loadFullTestProgress().answers };
+  // Sprint 1's answers (the full test's include the 15 quiz answers), plus
+  // the first quiz round, which holds a new player's onboarding answers.
+  // Temporary: the quiz rounds table replaces this column in PR 3.4.
+  const firstRound = loadQuizRounds()[0];
+  const answers = { ...loadQuizProgress().answers, ...loadFullTestProgress().answers, ...firstRound?.answers };
   const player = playerRow(
     {
       userId,

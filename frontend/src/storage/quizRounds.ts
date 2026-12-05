@@ -1,11 +1,21 @@
 // Saves the player's quiz rounds on the device, oldest first (PRD v2 FR-1.2,
 // FR-1.3). The rules are in game/quizRounds.ts.
 
-import { roundsFromSprint1, type QuizRound } from '../game/quizRounds';
-import { loadCharacter } from './character';
+import type { QuizAnswers } from '../game/quiz';
+import {
+  finishLastRound,
+  roundsFromSprint1,
+  startRound,
+  unfinishedRound,
+  updateLastRound,
+  type QuizForm,
+  type QuizRound,
+} from '../game/quizRounds';
+import type { Character } from '../game/types';
+import { createCharacter, loadCharacter, saveCharacter } from './character';
 import { loadFullTestProgress } from './fullTest';
 import { loadJson, saveJson } from './localStore';
-import { loadQuizProgress } from './quizProgress';
+import { loadQuizProgress, type QuizProgress } from './quizProgress';
 
 const QUIZ_ROUNDS_KEY = 'quizRounds';
 
@@ -40,4 +50,36 @@ export function loadQuizRounds(): QuizRound[] {
 
 export function saveQuizRounds(rounds: QuizRound[]): boolean {
   return saveJson(QUIZ_ROUNDS_KEY, rounds);
+}
+
+// The answers and position of the unfinished round, for the quiz screen to
+// resume. If there is none, a new round of `form` is started and saved first.
+export function resumeOrStartRound(form: QuizForm, now = new Date()): QuizProgress {
+  let rounds = loadQuizRounds();
+  let round = unfinishedRound(rounds);
+  if (!round) {
+    rounds = startRound(rounds, form, now);
+    saveQuizRounds(rounds);
+    round = unfinishedRound(rounds)!;
+  }
+  return { answers: round.answers, index: round.index };
+}
+
+// Saves the quiz screen's progress after every tap.
+export function saveRoundProgress(progress: QuizProgress): boolean {
+  return saveQuizRounds(updateLastRound(loadQuizRounds(), progress.answers, progress.index));
+}
+
+// Scores the unfinished round and saves it as the current result. The
+// character's scores and sides are set from it (FR-1.3).
+export function finishRound(answers: QuizAnswers, now = new Date()): Character {
+  const rounds = loadQuizRounds();
+  // The quiz screen saves every tap already; saving the answers once more
+  // makes sure the last one is in. The position no longer matters.
+  const position = unfinishedRound(rounds)?.index ?? 0;
+  const finished = finishLastRound(updateLastRound(rounds, answers, position), now);
+  saveQuizRounds(finished);
+  const character = createCharacter(finished[finished.length - 1].scores!);
+  saveCharacter(character);
+  return character;
 }
