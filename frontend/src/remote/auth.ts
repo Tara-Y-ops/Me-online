@@ -12,8 +12,9 @@ import { clearAppData, getAnonymousId } from '../storage/localStore';
 import { savePlayerSetup } from '../storage/playerSetup';
 import { saveProfile } from '../storage/profile';
 import { saveQuizProgress } from '../storage/quizProgress';
+import { saveQuizRounds } from '../storage/quizRounds';
 import { saveShownQuests, saveToday } from '../storage/todayQuests';
-import { restoredData, type CheckInRow, type RestoredData, type SavedPlayerRow } from './rows';
+import { restoredData, type CheckInRow, type QuizRoundRow, type RestoredData, type SavedPlayerRow } from './rows';
 import { markUploaded, syncToServer } from './sync';
 import { createTemporaryClient, ensureSignedIn, supabase } from './supabase';
 
@@ -66,16 +67,17 @@ export async function signIn(email: string, password: string): Promise<SignInRes
       return { error: error?.code ?? '' };
     }
     const userId = data.session.user.id;
-    const [player, checkIns] = await Promise.all([
+    const [player, checkIns, quizRounds] = await Promise.all([
       client.from('players').select('*').eq('user_id', userId).maybeSingle<SavedPlayerRow>(),
       client.from('check_ins').select('*').eq('user_id', userId).returns<CheckInRow[]>(),
+      client.from('quiz_rounds').select('*').eq('user_id', userId).returns<QuizRoundRow[]>(),
     ]);
-    if (player.error || checkIns.error) {
+    if (player.error || checkIns.error || quizRounds.error) {
       return { error: '' };
     }
 
     if (player.data) {
-      writeDeviceData(restoredData(player.data, checkIns.data ?? [], gameDay()), userId);
+      writeDeviceData(restoredData(player.data, checkIns.data ?? [], quizRounds.data ?? [], gameDay()), userId);
     }
     // Switches the app to the account. The old anonymous user is left behind.
     const { error: sessionError } = await supabase.auth.setSession(data.session);
@@ -101,6 +103,11 @@ function writeDeviceData(data: RestoredData, userId: string): void {
   saveLanguage(language);
   getAnonymousId();
   saveProfile(data.profile);
+  // A Sprint 1 account has no rounds yet; they are made from the old answers
+  // the first time the app reads them, then uploaded.
+  if (data.quizRounds.length > 0) {
+    saveQuizRounds(data.quizRounds);
+  }
   saveQuizProgress(data.quizProgress);
   if (data.fullTestProgress) {
     saveFullTestProgress(data.fullTestProgress);

@@ -6,6 +6,7 @@ import {
   checkInRow,
   pendingCheckIns,
   playerRow,
+  quizRoundRow,
   restoredData,
   type PlayerData,
   type SavedPlayerRow,
@@ -30,7 +31,6 @@ describe('playerRow', () => {
     userId: 'user-1',
     anonymousId: 'device-1',
     profile: { name: '铃铛', consentedAt: '2026-11-01T00:00:00.000Z' },
-    answers: { 16: 4, 2: 3 },
     character: null,
     setup: null,
     today: null,
@@ -43,8 +43,6 @@ describe('playerRow', () => {
       anonymous_id: 'device-1',
       name: '铃铛',
       consented_at: '2026-11-01T00:00:00.000Z',
-      quiz_answers: { 16: 4, 2: 3 },
-      full_test_at: null,
       scores: null,
       sides: null,
       today: null,
@@ -74,7 +72,6 @@ describe('playerRow', () => {
     );
     expect(row.scores).toEqual(scores);
     expect(row.sides).toEqual(sides);
-    expect(row.full_test_at).toBe('2026-11-03T00:00:00.000Z');
     expect(row.self_check).toEqual(selfCheck);
     expect(row.quest_style).toBe('explore');
     expect(row.focus_attributes).toEqual(['socialEnergy']);
@@ -93,6 +90,36 @@ describe('checkInRow', () => {
       note: '有点累',
       attribute: 'socialEnergy',
     });
+  });
+});
+
+describe('quizRoundRow', () => {
+  it('maps a finished round to its columns', () => {
+    const scores = { curiosity: 60, discipline: 40, socialEnergy: 35, warmth: 70, calm: 50 };
+    const round = {
+      form: 'short' as const,
+      answers: { 16: 4 as const },
+      index: 14,
+      startedAt: '2026-11-07T09:00:00.000Z',
+      completedAt: '2026-11-07T09:03:00.000Z',
+      scores,
+    };
+    expect(quizRoundRow('user-1', round, NOW)).toEqual({
+      user_id: 'user-1',
+      started_at: '2026-11-07T09:00:00.000Z',
+      form: 'short',
+      answers: { 16: 4 },
+      item_index: 14,
+      completed_at: '2026-11-07T09:03:00.000Z',
+      scores,
+      updated_at: NOW.toISOString(),
+    });
+  });
+
+  it('leaves the finish time and scores empty for an unfinished round', () => {
+    const row = quizRoundRow('user-1', { form: 'full', answers: {}, index: 0, startedAt: NOW.toISOString() }, NOW);
+    expect(row.completed_at).toBeNull();
+    expect(row.scores).toBeNull();
   });
 });
 
@@ -149,7 +176,7 @@ describe('restoredData', () => {
   const row = (questId: string, createdAt: string) => ({ ...checkInRow('user-1', checkIn(questId)), created_at: createdAt });
 
   it('restores a player who finished setup', () => {
-    const data = restoredData(player, [], DAY);
+    const data = restoredData(player, [], [], DAY);
     expect(data.profile).toEqual({ name: '铃铛', consentedAt: '2026-11-01T00:00:00.000Z' });
     expect(data.character).toEqual({
       scores,
@@ -174,6 +201,7 @@ describe('restoredData', () => {
         row('soc-01', '2026-11-03T10:00:00+00:00'),
         row('soc-01', '2026-11-04T10:00:00+00:00'),
       ],
+      [],
       DAY,
     );
     expect(data.checkIns.map((c) => c.questId)).toEqual(['soc-01', 'soc-01', 'cur-01']);
@@ -185,11 +213,11 @@ describe('restoredData', () => {
   });
 
   it('keeps today\'s quests on the same game day, with the swap and check-ins', () => {
-    expect(restoredData(player, [], DAY).today).toEqual(player.today);
+    expect(restoredData(player, [], [], DAY).today).toEqual(player.today);
   });
 
   it('drops today\'s quests on a new game day, so a new set is picked', () => {
-    const data = restoredData(player, [], '2026-11-08');
+    const data = restoredData(player, [], [], '2026-11-08');
     expect(data.today).toBeNull();
     expect(data.shownQuests).toContainEqual({ questId: 'soc-03', day: '2026-11-07' });
   });
@@ -197,20 +225,56 @@ describe('restoredData', () => {
   it('resumes the quiz at the first unanswered item', () => {
     const partial = { ...quizAnswers };
     delete partial[SHORT_FORM_ITEMS[5].id];
-    const data = restoredData({ ...player, quiz_answers: partial, scores: null, sides: null }, [], DAY);
+    const data = restoredData({ ...player, quiz_answers: partial, scores: null, sides: null }, [], [], DAY);
     expect(data.character).toBeNull();
     expect(data.quizProgress.index).toBe(5);
   });
 
   it('resumes an unfinished full test, and keeps a finished one', () => {
     const started = { ...quizAnswers, [REMAINING_ITEMS[0].id]: 3, [REMAINING_ITEMS[1].id]: 2 } as QuizAnswers;
-    expect(restoredData({ ...player, quiz_answers: started }, [], DAY).fullTestProgress?.index).toBe(2);
+    expect(restoredData({ ...player, quiz_answers: started }, [], [], DAY).fullTestProgress?.index).toBe(2);
 
-    const finished = restoredData({ ...player, full_test_at: '2026-11-03T00:00:00.000Z' }, [], DAY);
+    const finished = restoredData({ ...player, full_test_at: '2026-11-03T00:00:00.000Z' }, [], [], DAY);
     expect(finished.character?.fullTestAt).toBe('2026-11-03T00:00:00.000Z');
   });
 
+  it('restores quiz rounds oldest first, in the saved time format', () => {
+    const finished = quizRoundRow(
+      'user-1',
+      {
+        form: 'short',
+        answers: quizAnswers,
+        index: 14,
+        startedAt: '2026-11-01T00:00:00.000Z',
+        completedAt: '2026-11-01T00:03:00.000Z',
+        scores,
+      },
+      NOW,
+    );
+    const unfinished = quizRoundRow(
+      'user-1',
+      { form: 'full', answers: { 1: 3 }, index: 1, startedAt: '2026-11-05T00:00:00.000Z' },
+      NOW,
+    );
+    // Supabase returns times with "+00:00" and in any order.
+    const data = restoredData(
+      player,
+      [],
+      [
+        { ...unfinished, started_at: '2026-11-05T00:00:00+00:00' },
+        { ...finished, started_at: '2026-11-01T00:00:00+00:00', completed_at: '2026-11-01T00:03:00+00:00' },
+      ],
+      DAY,
+    );
+    expect(data.quizRounds.map((round) => [round.form, round.startedAt, round.completedAt])).toEqual([
+      ['short', '2026-11-01T00:00:00.000Z', '2026-11-01T00:03:00.000Z'],
+      ['full', '2026-11-05T00:00:00.000Z', undefined],
+    ]);
+    expect(data.quizRounds[0]).toMatchObject({ answers: quizAnswers, index: 14, scores });
+    expect(data.quizRounds[1]).toEqual({ form: 'full', answers: { 1: 3 }, index: 1, startedAt: '2026-11-05T00:00:00.000Z' });
+  });
+
   it('leaves setup empty if it was not finished', () => {
-    expect(restoredData({ ...player, quest_style: null }, [], DAY).setup).toBeNull();
+    expect(restoredData({ ...player, quest_style: null }, [], [], DAY).setup).toBeNull();
   });
 });
