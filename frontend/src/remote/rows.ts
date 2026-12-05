@@ -4,8 +4,8 @@
 // These functions only compute; remote/sync.ts and remote/auth.ts do the
 // network calls.
 
-import type { AttributeId, Pole } from '../game/attributes';
-import type { Reaction, Side } from '../game/attributeChange';
+import type { AttributeId, Side } from '../game/attributes';
+import type { Reaction } from '../game/checkIn';
 import { REMAINING_ITEMS } from '../game/fullTest';
 import type { QuestKind } from '../game/questPicker';
 import { SHORT_FORM_ITEMS, type QuizAnswers } from '../game/quiz';
@@ -18,7 +18,6 @@ import type {
   Profile,
   QuestStyle,
   SelfCheck,
-  WeekStart,
 } from '../game/types';
 import type { QuizProgress } from '../storage/quizProgress';
 
@@ -45,7 +44,6 @@ export interface PlayerRow {
   full_test_at: string | null;
   scores: Record<AttributeId, number> | null;
   sides: Record<AttributeId, Side> | null;
-  week_start: WeekStart | null;
   today: TodayState | null;
   self_check: Record<AttributeId, SelfCheck> | null;
   quest_style: QuestStyle | null;
@@ -64,10 +62,6 @@ export interface CheckInRow {
   note: string;
   tags: string[];
   attribute: AttributeId;
-  moved_toward: Pole | null;
-  amount: number;
-  capped: boolean;
-  flipped: boolean;
 }
 
 export function playerRow(data: PlayerData, now: Date): PlayerRow {
@@ -81,7 +75,6 @@ export function playerRow(data: PlayerData, now: Date): PlayerRow {
     full_test_at: character?.fullTestAt ?? null,
     scores: character?.scores ?? null,
     sides: character?.sides ?? null,
-    week_start: character?.weekStart ?? null,
     today: data.today,
     self_check: setup?.selfCheck ?? null,
     quest_style: setup?.questStyle ?? null,
@@ -102,10 +95,6 @@ export function checkInRow(userId: string, checkIn: CheckIn): CheckInRow {
     note: checkIn.note,
     tags: checkIn.tags,
     attribute: checkIn.attribute,
-    moved_toward: checkIn.movedToward,
-    amount: checkIn.amount,
-    capped: checkIn.capped,
-    flipped: checkIn.flipped,
   };
 }
 
@@ -161,10 +150,6 @@ export function restoredData(
         note: row.note,
         tags: row.tags,
         attribute: row.attribute,
-        movedToward: row.moved_toward,
-        amount: Number(row.amount),
-        capped: row.capped,
-        flipped: row.flipped,
       }),
     );
 
@@ -179,7 +164,6 @@ export function restoredData(
             scores: player.scores,
             sides: player.sides,
             createdAt: player.created_at,
-            ...(player.week_start && { weekStart: player.week_start }),
             ...(player.full_test_at && { fullTestAt: player.full_test_at }),
           }
         : null,

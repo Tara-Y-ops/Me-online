@@ -21,6 +21,18 @@ export const ATTRIBUTE_IDS: AttributeId[] = [
 // The two ends of an attribute. Neither side is better than the other.
 export type Pole = 'low' | 'high';
 
+// Which side the player leans toward on one attribute, from the current quiz
+// result. 'neutral' only happens when the score is exactly 50.
+export type Side = Pole | 'neutral';
+
+// The side for a quiz score. Exactly 50 stays neutral so the player is not
+// pushed to either side.
+export function sideOf(score: number): Side {
+  if (score > 50) return 'high';
+  if (score < 50) return 'low';
+  return 'neutral';
+}
+
 // Scores run from 0 (fully low pole) to 100 (fully high pole).
 export const MIN_SCORE = 0;
 export const MAX_SCORE = 100;

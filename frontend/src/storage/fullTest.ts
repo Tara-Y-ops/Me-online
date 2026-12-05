@@ -2,7 +2,6 @@
 // and saves the rescored character at the end (PRD FR-1.6).
 // The rules are in game/fullTest.ts.
 
-import { gameWeekStart } from '../game/chinaTime';
 import { applyFullTest } from '../game/fullTest';
 import type { QuizAnswers } from '../game/quiz';
 import type { Character } from '../game/types';
@@ -24,7 +23,7 @@ export function saveFullTestProgress(progress: QuizProgress): boolean {
 
 // Rescores and saves the character. The answers stay saved for the research.
 export function finishFullTest(character: Character, answers: QuizAnswers, now = new Date()): Character {
-  const next = applyFullTest(character, answers, gameWeekStart(now), now);
+  const next = applyFullTest(character, answers, now);
   saveCharacter(next);
   return next;
 }

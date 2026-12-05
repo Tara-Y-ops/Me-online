@@ -6,7 +6,6 @@
 
 import { useEffect, useState } from 'react';
 import { BottomNav, type Tab } from '../components/BottomNav';
-import type { Side } from '../game/attributeChange';
 import { findQuest } from '../game/quests';
 import { canSwap } from '../game/today';
 import type { Character, CheckIn, CheckInForm, PlayerSetup, Profile } from '../game/types';
@@ -35,7 +34,7 @@ type Page =
   // Opened from a quest card or the detail page; back returns there.
   | { name: 'checkIn'; index: number; from: 'tabs' | 'questDetail' }
   // The check-in just saved, shown until "完成" is tapped.
-  | { name: 'result'; checkIn: CheckIn; sideBefore: Side }
+  | { name: 'result'; checkIn: CheckIn }
   | { name: 'historyDetail'; index: number }
   | { name: 'fullTest' }
   | { name: 'questStyle' }
@@ -47,7 +46,7 @@ interface MainProps {
   profile: Profile;
   character: Character;
   setup: PlayerSetup;
-  onCharacterChange: (character: Character) => void; // After a check-in moves a score
+  onCharacterChange: (character: Character) => void; // After the full test
   onSetupChange: (setup: PlayerSetup) => void; // After changing the quest style
 }
 
@@ -66,7 +65,7 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
   }, []);
 
   // Uploads today's quests whenever they change: a new day's set, a swap, or
-  // a check-in (including "还行", which leaves the scores unchanged).
+  // a check-in.
   useEffect(() => {
     syncToServer();
   }, [today]);
@@ -77,24 +76,17 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
 
   // Saves the check-in and shows the result card.
   function saveCheckIn(index: number, form: CheckInForm) {
-    const quest = findQuest(today.quests[index].questId);
-    const sideBefore = character.sides[quest.attribute];
-    const saved = submitCheckIn(character, today, quest.id, form);
+    const saved = submitCheckIn(today, today.quests[index].questId, form);
     setToday(saved.today);
     setCheckIns([...checkIns, saved.checkIn]);
-    onCharacterChange(saved.character);
-    setPage({ name: 'result', checkIn: saved.checkIn, sideBefore });
+    setPage({ name: 'result', checkIn: saved.checkIn });
   }
 
   switch (page.name) {
-    case 'result': {
-      const { attribute } = page.checkIn;
+    case 'result':
       return (
         <CheckInResultCard
           checkIn={page.checkIn}
-          sideBefore={page.sideBefore}
-          score={character.scores[attribute]}
-          side={character.sides[attribute]}
           // "完成" goes back to the Today tab.
           onDone={() => {
             setPage(TABS);
@@ -102,7 +94,6 @@ export function Main({ profile, character, setup, onCharacterChange, onSetupChan
           }}
         />
       );
-    }
 
     case 'checkIn': {
       const { index, from } = page;

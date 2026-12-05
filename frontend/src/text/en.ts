@@ -169,16 +169,7 @@ export const EN: Text = {
 
   checkInResult: {
     title: 'Checked in!',
-    gain: (pole, percent) => `${pole} +${percent}`,
-    recorded: 'Saved',
-    basedOnFeeling: 'Based on how this one felt',
-    bothFine: 'Both sides are good styles. This just records how you felt.',
-    nowLeaning: (pole) => `You now lean toward ${pole}`,
-    startLeaning: (pole) => `You're starting to lean toward ${pole}`,
-    capped: 'This one has changed enough this week',
-    cappedNote: 'It will keep adding up next week',
-    okay: 'You chose "Okay", so nothing moves this time',
-    okayNote: 'Your check-in is saved and counts toward the Preference Map',
+    saved: (pole) => `Saved · ${pole}`,
     done: 'Done',
   },
 

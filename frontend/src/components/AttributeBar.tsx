@@ -3,8 +3,7 @@
 // player leans, e.g. "65.0% 内向", or "中立" for a neutral start.
 // Used on the initial character screen and later on the Character tab.
 
-import { formatPercent, percentToward, type AttributeId } from '../game/attributes';
-import type { Side } from '../game/attributeChange';
+import { formatPercent, percentToward, type AttributeId, type Side } from '../game/attributes';
 import { TEXT } from '../text';
 
 // How far the player leans, e.g. "65.0% 内向", or "中立" for a neutral start.

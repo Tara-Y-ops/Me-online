@@ -24,9 +24,9 @@ One row per player. It is updated whenever the player's data changes.
 | `consented_at` | timestamptz | When the player agreed to join the test (NFR-1) |
 | `quiz_answers` | jsonb | BFI-2 item number → answer from 1 to 5, for the 15-item quiz and, if taken, the full test |
 | `full_test_at` | timestamptz | When the full 60-item test was finished (FR-1.6), or null |
-| `scores` | jsonb | Attribute → current score from 0 to 100 |
+| `scores` | jsonb | Attribute → current score from 0 to 100, set only by the quiz |
 | `sides` | jsonb | Attribute → `low`, `high`, or `neutral` |
-| `week_start` | jsonb | The game week's Monday and the scores at its start, for the weekly limit (FR-4.1) |
+| `week_start` | jsonb | Sprint 1 only: the scores at the start of the week, for the weekly limit. No longer written |
 | `today` | jsonb | The game day, its three quests, whether the swap is used, and which quests are checked in (FR-2) |
 | `self_check` | jsonb | Attribute → `yes`, `partly`, or `no` (FR-1.7) |
 | `quest_style` | text | `comfort` or `explore` (FR-1.8) |
@@ -49,10 +49,7 @@ One row per check-in. Rows are never changed after they are saved.
 | `note` | text | The player's note, or an empty string |
 | `tags` | text[] | Up to three tags (FR-3.3) |
 | `attribute` | text | The quest's attribute |
-| `moved_toward` | text | `low` or `high`, or null if the score did not move |
-| `amount` | numeric | How many points the score moved |
-| `capped` | boolean | Whether the weekly limit reduced the move (FR-4.1) |
-| `flipped` | boolean | Whether the player's side switched (FR-4.3) |
+| `moved_toward`, `amount`, `capped`, `flipped` | | Sprint 1 only: how the check-in moved the score. Null from Sprint 2, since check-ins no longer change scores |
 | `uploaded_at` | timestamptz | When the row reached Supabase |
 
 The primary key is `user_id`, `created_at`, and `quest_id`, so uploading the same check-in twice saves it once.
@@ -81,7 +78,7 @@ These localStorage keys all start with `me-online:`.
 | `profile` | Name and consent time |
 | `quizProgress` | 15-item quiz answers and position |
 | `fullTestProgress` | Full test answers and position |
-| `character` | Scores, sides, weekly start scores, and when the full test was done |
+| `character` | Scores, sides, and when the full test was done |
 | `playerSetup` | Self-check answers, quest style, and focus attributes |
 | `today` | Today's quests, swap, and finished quests |
 | `shownQuestIds` | Quests shown this week, so none repeat |

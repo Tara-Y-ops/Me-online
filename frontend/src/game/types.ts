@@ -2,8 +2,8 @@
 // uploads, and screens. Defined here so the rules do not depend on how the
 // data is saved. Saving and loading live in storage/.
 
-import type { AttributeId, Pole } from './attributes';
-import type { Reaction, Side } from './attributeChange';
+import type { AttributeId, Side } from './attributes';
+import type { Reaction } from './checkIn';
 import type { QuestKind } from './questPicker';
 
 // The interface language, Chinese by default.
@@ -15,19 +15,12 @@ export interface Profile {
   consentedAt: string; // When the player agreed to join the test, ISO time
 }
 
-// Scores at the start of a game week, for the weekly cap (PRD FR-4.1).
-export interface WeekStart {
-  week: string; // Monday of the game week, e.g. "2026-10-19" (see chinaTime.ts)
-  scores: Record<AttributeId, number>;
-}
-
-// The five attribute scores and which side each leans. Created when the
-// quiz is finished, then changed by check-ins.
+// The five attribute scores and which side each leans. Set only by the quiz;
+// check-ins never change them (FR-1.4).
 export interface Character {
   scores: Record<AttributeId, number>; // 0 to 100
   sides: Record<AttributeId, Side>;
   createdAt: string; // When the quiz was finished, ISO time
-  weekStart?: WeekStart; // Set by the first check-in of each week
   fullTestAt?: string; // When the full 60-item test was finished, ISO time (FR-1.6)
 }
 
@@ -55,12 +48,7 @@ export interface CheckIn {
   reaction: Reaction;
   note: string; // May be empty
   tags: string[]; // Up to three
-  // How the attribute moved, as shown on the result card.
-  attribute: AttributeId;
-  movedToward: Pole | null;
-  amount: number;
-  capped: boolean;
-  flipped: boolean;
+  attribute: AttributeId; // The quest's attribute
 }
 
 // What the player fills in on the check-in screen.

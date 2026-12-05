@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Reaction } from './attributeChange';
+import type { Reaction } from './checkIn';
 import { buildPreferenceMap, checkInsToUnlock, type MapCheckIn } from './preferenceMap';
 
 // Quests used below: cur-01, cur-02 are Curiosity high; cur-05 is Curiosity

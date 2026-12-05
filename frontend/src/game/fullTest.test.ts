@@ -6,7 +6,6 @@ import { FULL_FORM_ITEMS, scoreQuiz, SHORT_FORM_ITEMS, type Answer, type QuizAns
 import { createCharacter } from '../storage/character';
 import type { Character } from './types';
 
-const WEEK = '2026-11-02';
 const NOW = new Date('2026-11-07T12:00:00Z');
 
 // Answers every item with the value `pick` returns for it.
@@ -18,7 +17,7 @@ function answerAll(pick: (item: QuizItem) => Answer): QuizAnswers {
   return answers;
 }
 
-// The character right after the 15-item quiz, before any check-in.
+// The character right after the 15-item quiz.
 function afterQuiz(answers: QuizAnswers): Character {
   return createCharacter(scoreQuiz(SHORT_FORM_ITEMS, answers));
 }
@@ -35,33 +34,12 @@ describe('REMAINING_ITEMS', () => {
 });
 
 describe('applyFullTest', () => {
-  it('uses the full-test scores when there were no check-ins', () => {
-    const next = applyFullTest(afterQuiz(MIXED), MIXED, WEEK, NOW);
+  it('replaces the quiz scores with the full-test scores', () => {
+    const next = applyFullTest(afterQuiz(MIXED), MIXED, NOW);
     const full = scoreQuiz(FULL_FORM_ITEMS, MIXED);
     for (const attribute of ATTRIBUTE_IDS) {
       expect(next.scores[attribute]).toBeCloseTo(full[attribute], 6);
     }
-  });
-
-  it('keeps how far check-ins moved each score since the quiz', () => {
-    const character = afterQuiz(MIXED);
-    character.scores.socialEnergy += 0.8;
-    character.scores.calm -= 0.3;
-    const next = applyFullTest(character, MIXED, WEEK, NOW);
-    const full = scoreQuiz(FULL_FORM_ITEMS, MIXED);
-    expect(next.scores.socialEnergy).toBeCloseTo(full.socialEnergy + 0.8, 6);
-    expect(next.scores.calm).toBeCloseTo(full.calm - 0.3, 6);
-    expect(next.scores.warmth).toBeCloseTo(full.warmth, 6);
-  });
-
-  it('keeps scores within 0 to 100', () => {
-    // Every item keyed fully toward the high pole: 100 on both tests.
-    const answers = answerAll((item) => (item.reverse ? 1 : 5));
-    const character = afterQuiz(answers);
-    character.scores.curiosity = 99; // Check-ins moved it down by 1
-    const next = applyFullTest({ ...character, scores: { ...character.scores, warmth: 101 } }, answers, WEEK, NOW);
-    expect(next.scores.curiosity).toBe(99);
-    expect(next.scores.warmth).toBe(100);
   });
 
   it('sets each side from the new score, with exactly 50 as neutral', () => {
@@ -70,7 +48,7 @@ describe('applyFullTest', () => {
       ...afterQuiz(answers),
       sides: { curiosity: 'high', discipline: 'low', socialEnergy: 'high', warmth: 'low', calm: 'high' },
     };
-    const next = applyFullTest(character, answers, WEEK, NOW);
+    const next = applyFullTest(character, answers, NOW);
     for (const attribute of ATTRIBUTE_IDS) {
       expect(next.sides[attribute]).toBe('neutral');
     }
@@ -84,18 +62,14 @@ describe('applyFullTest', () => {
     });
     const character = afterQuiz(answers);
     expect(character.sides.socialEnergy).toBe('low');
-    const next = applyFullTest(character, answers, WEEK, NOW);
+    const next = applyFullTest(character, answers, NOW);
     expect(next.scores.socialEnergy).toBe(75);
     expect(next.sides.socialEnergy).toBe('high');
   });
 
-  it('restarts the weekly cap from the new scores and marks the test done', () => {
-    const character: Character = {
-      ...afterQuiz(MIXED),
-      weekStart: { week: WEEK, scores: { curiosity: 0, discipline: 0, socialEnergy: 0, warmth: 0, calm: 0 } },
-    };
-    const next = applyFullTest(character, MIXED, WEEK, NOW);
-    expect(next.weekStart).toEqual({ week: WEEK, scores: next.scores });
+  it('marks the test done and keeps when the quiz was finished', () => {
+    const character = afterQuiz(MIXED);
+    const next = applyFullTest(character, MIXED, NOW);
     expect(next.fullTestAt).toBe(NOW.toISOString());
     expect(next.createdAt).toBe(character.createdAt);
   });
@@ -103,6 +77,6 @@ describe('applyFullTest', () => {
   it('throws if an item is unanswered', () => {
     const answers = { ...MIXED };
     delete answers[REMAINING_ITEMS[0].id];
-    expect(() => applyFullTest(afterQuiz(MIXED), answers, WEEK, NOW)).toThrow();
+    expect(() => applyFullTest(afterQuiz(MIXED), answers, NOW)).toThrow();
   });
 });
