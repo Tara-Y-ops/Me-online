@@ -78,6 +78,7 @@ These localStorage keys all start with `me-online:`.
 | `profile` | Name and consent time |
 | `quizProgress` | 15-item quiz answers and position |
 | `fullTestProgress` | Full test answers and position |
+| `quizRounds` | Every quiz round, oldest first: 15 or 60 items, answers, position, start and finish times, and scores. Created from the Sprint 1 quiz data the first time it is read |
 | `character` | Scores, sides, and when the full test was done |
 | `playerSetup` | Self-check answers, quest style, and focus attributes |
 | `today` | Today's quests, swap, and finished quests |
