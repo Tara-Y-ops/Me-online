@@ -65,6 +65,11 @@ export function resumeOrStartRound(form: QuizForm, now = new Date()): QuizProgre
   return { answers: round.answers, index: round.index };
 }
 
+// Starts and saves a new round, leaving any unfinished one behind.
+export function startNewRound(form: QuizForm, now = new Date()): boolean {
+  return saveQuizRounds(startRound(loadQuizRounds(), form, now));
+}
+
 // Saves the quiz screen's progress after every tap.
 export function saveRoundProgress(progress: QuizProgress): boolean {
   return saveQuizRounds(updateLastRound(loadQuizRounds(), progress.answers, progress.index));
