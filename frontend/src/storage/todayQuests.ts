@@ -73,7 +73,7 @@ function pickContext(character: Character, setup: PlayerSetup, day: string): Pic
   };
 }
 
-function loadShownQuests(): ShownQuest[] {
+export function loadShownQuests(): ShownQuest[] {
   return loadJson<ShownQuest[]>(SHOWN_KEY) ?? [];
 }
 

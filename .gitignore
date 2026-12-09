@@ -17,3 +17,7 @@ build/
 .vscode/
 .idea/
 .DS_Store
+
+# Browser test output
+frontend/test-results/
+frontend/playwright-report/
