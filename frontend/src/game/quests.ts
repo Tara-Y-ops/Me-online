@@ -29,9 +29,16 @@ const QUESTS_BY_ID = new Map(QUESTS.map((quest) => [quest.id, quest]));
 
 // Looks up a quest by its ID, e.g. one saved in today's quest list.
 export function findQuest(id: string): Quest {
-  const quest = QUESTS_BY_ID.get(id);
+  const quest = PERSONAL.get(id) ?? QUESTS_BY_ID.get(id);
   if (!quest) {
     throw new Error(`Quest ${id} is not in the quest bank`);
   }
   return quest;
 }
+
+const PERSONAL = new Map<string, Quest>();
+export function registerPersonalQuests(quests: Quest[]) {
+  PERSONAL.clear();
+  quests.forEach(q => { if (!QUESTS_BY_ID.has(q.id)) PERSONAL.set(q.id, q); });
+}
+export function allQuests(): Quest[] { return [...QUESTS, ...PERSONAL.values()]; }

@@ -1,3 +1,4 @@
+import { refreshCollection } from './collection';
 // Uploads the device's data to Supabase: the players row, every quiz round,
 // and any check-ins not uploaded yet (PRD FR-9.2). Runs when the app opens, after each save
 // (including today's quests and the language changing), and when the phone
@@ -12,7 +13,7 @@ import { getAnonymousId, loadJson, saveJson } from '../storage/localStore';
 import { loadPlayerSetup } from '../storage/playerSetup';
 import { loadProfile } from '../storage/profile';
 import { loadQuizRounds } from '../storage/quizRounds';
-import { loadSavedToday } from '../storage/todayQuests';
+import { loadSavedToday, loadShownQuests } from '../storage/todayQuests';
 import { checkInRow, pendingCheckIns, playerRow, quizRoundRow, type SyncState } from './rows';
 import { ensureSignedIn, supabase } from './supabase';
 
@@ -69,6 +70,7 @@ async function uploadAll(): Promise<void> {
     },
     now,
   );
+  player.shown_quests = loadShownQuests();
   const { error: playerError } = await supabase.from('players').upsert(player);
   if (playerError) {
     return;
@@ -99,11 +101,12 @@ async function uploadAll(): Promise<void> {
       .from('check_ins')
       .upsert(
         pending.map((checkIn) => checkInRow(userId, checkIn)),
-        { onConflict: 'user_id,created_at,quest_id', ignoreDuplicates: true },
+        { onConflict: 'user_id,day,quest_id', ignoreDuplicates: true },
       );
     if (error) {
       return;
     }
   }
   markUploaded(userId, checkIns.length);
+  await refreshCollection();
 }
