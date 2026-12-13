@@ -128,7 +128,8 @@ export const ZH = {
   selfCheck: {
     title: '这像你吗？',
     intro: '看看这些结果，和你对自己的感觉一样吗？',
-    options: { yes: '很像我', partly: '有点像', no: '不太像' },
+    // Slider steps, left to right
+    options: { yes: '非常符合', partly: '基本符合', no: '并不符合' },
     next: '下一步',
   },
 
