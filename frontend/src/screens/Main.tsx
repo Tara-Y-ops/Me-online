@@ -14,7 +14,7 @@ import { checkInsInWeek, weekOf } from '../game/week';
 import type { Character, CheckIn, CheckInForm, Language, PlayerSetup, Profile } from '../game/types';
 import { getAccountEmail, signOut } from '../remote/auth';
 import { markChapterRead } from '../remote/chapters';
-import { syncToServer } from '../remote/sync';
+import { SYNCED_EVENT, syncToServer } from '../remote/sync';
 import { loadChapters, markReadOnDevice } from '../storage/chapters';
 import { loadCheckIns, submitCheckIn } from '../storage/checkIns';
 import { loadLook, saveLook } from '../storage/look';
@@ -86,12 +86,17 @@ export function Main(props: MainProps) {
   const [today, setToday] = useState(() => openToday(character, setup));
   const [checkIns, setCheckIns] = useState(loadCheckIns);
   // Chapters are downloaded by the background sync; they are read again
-  // whenever the tab changes, so new ones show up (FR-10.3).
+  // whenever the tab changes or a sync finishes, so new ones show up (FR-10.3).
   const [chapters, setChapters] = useState(loadChapters);
   const [showcase, setShowcase] = useState(loadShowcase);
   useEffect(() => {
     setChapters(loadChapters());
   }, [tab]);
+  useEffect(() => {
+    const reload = () => setChapters(loadChapters());
+    window.addEventListener(SYNCED_EVENT, reload);
+    return () => window.removeEventListener(SYNCED_EVENT, reload);
+  }, []);
   // The signed-in email, or null for an anonymous player.
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
 
