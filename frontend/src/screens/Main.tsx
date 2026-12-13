@@ -10,6 +10,7 @@ import { gameDay } from '../game/chinaTime';
 import { findQuest } from '../game/quests';
 import { itemsFor, type QuizForm } from '../game/quizRounds';
 import { canSwap } from '../game/today';
+import { checkInsInWeek, weekOf } from '../game/week';
 import type { Character, CheckIn, CheckInForm, Language, PlayerSetup, Profile } from '../game/types';
 import { getAccountEmail, signOut } from '../remote/auth';
 import { syncToServer } from '../remote/sync';
@@ -123,6 +124,7 @@ export function Main(props: MainProps) {
       return (
         <CheckInResultCard
           checkIn={page.checkIn}
+          weekCount={checkInsInWeek(checkIns, weekOf(page.checkIn.day))}
           // "完成" goes back to the Today tab.
           onDone={() => {
             setPage(TABS);
