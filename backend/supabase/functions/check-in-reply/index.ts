@@ -13,13 +13,10 @@
 //    the app still gets it later.
 // The API key is the DASHSCOPE_API_KEY secret and never reaches the phone.
 
+import { askQwen, TEXT_MODEL } from '../_shared/dashscope.ts';
+import { json as jsonResponse } from '../_shared/http.ts';
 import { recentQuotes, repliesInLastDay, savedReply, saveReply, signedInUserId, type Reply } from './db.ts';
 import { buildMessages, type CheckInInput } from './prompt.ts';
-
-// Model Studio's mainland China (Beijing) endpoint. A key only works on the
-// site it was made on.
-const QWEN_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';
-const MODEL = Deno.env.get('QWEN_TEXT_MODEL') ?? 'qwen-plus';
 
 // Normal play is at most 3 check-ins a day; this leaves room for a few more.
 const DAILY_LIMIT = 6;
@@ -61,7 +58,7 @@ Deno.serve(async (request) => {
     if ('error' in reply) {
       return json(reply, 502);
     }
-    await saveReply({ user_id: userId, check_in_id: checkInId, ...reply, model: MODEL });
+    await saveReply({ user_id: userId, check_in_id: checkInId, ...reply, model: TEXT_MODEL });
     // If another request for this check-in saved first, its reply is the
     // one kept, so return that one: every caller sees the same reply.
     return json((await savedReply(userId, checkInId)) ?? reply);
@@ -70,28 +67,14 @@ Deno.serve(async (request) => {
   }
 });
 
-// Asks Qwen for the quote and response in both languages. On failure,
-// returns Model Studio's error message, which never contains the API key.
+// Asks Qwen for the quote and response in both languages.
 async function writeReply(input: CheckInInput): Promise<Reply | { error: string }> {
-  const apiKey = Deno.env.get('DASHSCOPE_API_KEY')?.trim(); // In case a space was pasted with it
-  if (!apiKey) {
-    return { error: 'DASHSCOPE_API_KEY is not set' };
+  // Some variety, so quotes rarely repeat
+  const reply = await askQwen(buildMessages(input), { temperature: 0.9 });
+  if ('error' in reply) {
+    return reply;
   }
-  const reply = await fetch(QWEN_URL, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: buildMessages(input),
-      response_format: { type: 'json_object' },
-      temperature: 0.9, // Some variety, so quotes rarely repeat
-    }),
-  });
-  if (!reply.ok) {
-    return { error: `Model request failed: ${reply.status} ${(await reply.text()).slice(0, 300)}` };
-  }
-  const data = await reply.json();
-  const content = JSON.parse(data.choices?.[0]?.message?.content ?? '{}');
+  const content = reply.content;
   const parts = ['quote_zh', 'quote_en', 'response_zh', 'response_en'] as const;
   if (!parts.every((part) => typeof content[part] === 'string' && content[part].trim())) {
     return { error: 'Model gave an unexpected answer' };
@@ -125,9 +108,7 @@ function readInput(body: unknown): Omit<CheckInInput, 'recentQuotes'> | null {
   };
 }
 
+// Every answer carries the CORS headers.
 function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS, 'Content-Type': 'application/json' },
-  });
+  return jsonResponse(body, status, CORS);
 }

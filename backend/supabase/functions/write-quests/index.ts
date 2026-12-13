@@ -15,6 +15,9 @@
 // A copy of data/quests.json: a function can only use files inside the
 // functions folder. frontend/src/game/questBankCopy.test.ts keeps the two equal.
 import QUEST_BANK from '../_shared/quests.json' with { type: 'json' };
+import { askQwen, TEXT_MODEL } from '../_shared/dashscope.ts';
+import { insertNew, select } from '../_shared/db.ts';
+import { addDays, json, readJobRequest } from '../_shared/http.ts';
 import {
   ATTRIBUTES,
   buildMessages,
@@ -23,12 +26,6 @@ import {
   QUESTS_PER_POLE,
   type PastCheckIn,
 } from './prompt.ts';
-
-const QWEN_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';
-const MODEL = Deno.env.get('QWEN_TEXT_MODEL') ?? 'qwen-plus';
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
-const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-const DB_HEADERS = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' };
 
 // How far back the player's check-ins are read (by decision: two weeks).
 const LOOKBACK_DAYS = 14;
@@ -42,16 +39,11 @@ interface QuestRow {
 }
 
 Deno.serve(async (request) => {
-  const secret = Deno.env.get('WRITE_QUESTS_SECRET');
-  if (!secret || request.headers.get('x-job-secret') !== secret) {
-    return json({ error: 'Not allowed' }, 401);
+  const job = await readJobRequest(request);
+  if (job instanceof Response) {
+    return job;
   }
-  const body = await request.json().catch(() => null);
-  const userId = typeof body?.userId === 'string' ? body.userId : '';
-  const week = typeof body?.week === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.week) ? body.week : '';
-  if (!userId || !week) {
-    return json({ error: 'userId and week (YYYY-MM-DD) are required' }, 400);
-  }
+  const { userId, week } = job;
 
   try {
     if ((await select('ai_quests', `user_id=eq.${userId}&week=eq.${week}&select=id&limit=1`)).length > 0) {
@@ -100,16 +92,9 @@ Deno.serve(async (request) => {
       const key = `${quest.attribute}-${quest.pole}`;
       const n = (counts.get(key) ?? 0) + 1;
       counts.set(key, n);
-      return { ...quest, user_id: userId, id: `ai-${week}-${key}-${n}`, week, model: MODEL };
+      return { ...quest, user_id: userId, id: `ai-${week}-${key}-${n}`, week, model: TEXT_MODEL };
     });
-    const saved = await fetch(`${SUPABASE_URL}/rest/v1/ai_quests?on_conflict=user_id,id`, {
-      method: 'POST',
-      headers: { ...DB_HEADERS, Prefer: 'resolution=ignore-duplicates' },
-      body: JSON.stringify(rows),
-    });
-    if (!saved.ok) {
-      throw new Error(`Saving quests failed: ${saved.status} ${await saved.text()}`);
-    }
+    await insertNew('ai_quests', 'user_id,id', rows);
     return json({ written: rows.length });
   } catch (error) {
     return json({ error: String(error) }, 500);
@@ -119,26 +104,11 @@ Deno.serve(async (request) => {
 // Asks Qwen for the quests and checks every one. Returns them only if there
 // are exactly QUESTS_PER_POLE well-formed quests for each of the 10 poles.
 async function writeQuests(pastCheckIns: PastCheckIn[], existingTitles: Record<string, string[]>) {
-  const apiKey = Deno.env.get('DASHSCOPE_API_KEY')?.trim();
-  if (!apiKey) {
-    return { error: 'DASHSCOPE_API_KEY is not set' };
+  const reply = await askQwen(buildMessages(pastCheckIns, existingTitles), { temperature: 0.9, max_tokens: 8000 });
+  if ('error' in reply) {
+    return reply;
   }
-  const reply = await fetch(QWEN_URL, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: buildMessages(pastCheckIns, existingTitles),
-      response_format: { type: 'json_object' },
-      temperature: 0.9,
-      max_tokens: 8000,
-    }),
-  });
-  if (!reply.ok) {
-    return { error: `Model request failed: ${reply.status} ${(await reply.text()).slice(0, 300)}` };
-  }
-  const data = await reply.json();
-  const quests = JSON.parse(data.choices?.[0]?.message?.content ?? '{}').quests;
+  const quests = reply.content.quests;
   if (!Array.isArray(quests)) {
     return { error: 'Model gave no quest list' };
   }
@@ -168,20 +138,4 @@ async function writeQuests(pastCheckIns: PastCheckIn[], existingTitles: Record<s
     minutes: q.minutes,
     ...Object.fromEntries(TEXT_FIELDS.map((field) => [field, q[field].trim()])),
   }));
-}
-
-async function select(table: string, query: string) {
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, { headers: DB_HEADERS });
-  if (!response.ok) {
-    throw new Error(`Reading ${table} failed: ${response.status} ${await response.text()}`);
-  }
-  return response.json();
-}
-
-function addDays(day: string, count: number): string {
-  return new Date(Date.parse(day) + count * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-}
-
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
