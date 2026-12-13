@@ -13,9 +13,10 @@ import { QuoteSheet } from '../../components/QuoteSheet';
 import { WeekProgress } from '../../components/WeekProgress';
 import { findQuest } from '../../game/quests';
 import type { CheckIn } from '../../game/types';
-import { requestReply, type Reply } from '../../remote/checkInReply';
+import { requestReply } from '../../remote/checkInReply';
+import type { Reply } from '../../remote/rows';
 import { saveReply } from '../../storage/checkIns';
-import { TEXT } from '../../text';
+import { localizeAi, TEXT } from '../../text';
 
 interface CheckInResultCardProps {
   checkIn: CheckIn;
@@ -27,7 +28,8 @@ interface CheckInResultCardProps {
 export function CheckInResultCard({ checkIn, weekCount, onReplySaved, onDone }: CheckInResultCardProps) {
   const quest = findQuest(checkIn.questId);
   const pole = TEXT.attributePoles[quest.attribute][quest.pole];
-  const savedReply = checkIn.quote && checkIn.response ? { quote: checkIn.quote, response: checkIn.response } : null;
+  const savedReply: Reply | null =
+    checkIn.quote && checkIn.response ? { quote: checkIn.quote, response: checkIn.response } : null;
   const [reply, setReply] = useState<Reply | null>(savedReply);
   const [waiting, setWaiting] = useState(!savedReply);
 
@@ -60,7 +62,14 @@ export function CheckInResultCard({ checkIn, weekCount, onReplySaved, onDone }: 
         <h1 className="result-title">{TEXT.checkInResult.title}</h1>
         <p className="hint">{TEXT.checkInResult.saved(pole)}</p>
         {waiting && <p className="hint quote-writing">{TEXT.checkInResult.writing}</p>}
-        {reply && <QuoteSheet quote={reply.quote} response={reply.response} typeResponse={!savedReply} />}
+        {/* Shown in the current language; switching language switches it. */}
+        {reply && (
+          <QuoteSheet
+            quote={localizeAi(reply.quote)}
+            response={localizeAi(reply.response)}
+            typeResponse={!savedReply}
+          />
+        )}
         <WeekProgress count={weekCount} />
         <button type="button" className="button-primary" onClick={onDone}>
           {TEXT.checkInResult.done}

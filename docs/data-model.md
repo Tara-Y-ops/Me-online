@@ -73,13 +73,12 @@ The AI quote and response for each check-in (FR-3.3, FR-3.4). Only the `check-in
 | --- | --- | --- |
 | `user_id` | uuid | Supabase user ID |
 | `check_in_id` | text | The check-in's `client_id` |
-| `quote` | text | An original line by the AI, not attributed to anyone |
-| `response` | text | One or two sentences about the check-in |
-| `language` | text | `zh` or `en`, the language it was written in (FR-8.2) |
+| `quote_zh`, `quote_en` | text | An original line by the AI, not attributed to anyone, in Chinese and English (FR-8.2) |
+| `response_zh`, `response_en` | text | One or two sentences about the check-in, in Chinese and English |
 | `model` | text | The model that wrote it, such as `qwen-plus` |
 | `created_at` | timestamptz | When it was written |
 
-The primary key is `user_id` and `check_in_id`.
+The primary key is `user_id` and `check_in_id`. Replies written before both languages were made have only one language filled in; the app shows it in either language.
 
 ### quiz_rounds
 
@@ -100,7 +99,7 @@ The primary key is `user_id` and `started_at`. A Sprint 1 player's quiz and full
 
 ## Accounts
 
-Signing up adds an email and password to the phone's anonymous user, so its rows stay the same. Signing in on another phone downloads the `players` row, `check_ins`, and `quiz_rounds` and writes them to that phone (FR-9.1). An unfinished round can be continued there. If it is still the same game day, the phone keeps that day's quests; otherwise it picks a new set. The phone keeps its own language, since the player picked it on the welcome screen just before signing in; the account's saved language is only for the research.
+Signing up adds an email and password to the phone's anonymous user, so its rows stay the same. Signing in on another phone downloads the `players` row, `check_ins` with their `check_in_replies`, and `quiz_rounds`, and writes them to that phone (FR-9.1). An unfinished round can be continued there. If it is still the same game day, the phone keeps that day's quests; otherwise it picks a new set. The phone keeps its own language, since the player picked it on the welcome screen just before signing in; the account's saved language is only for the research.
 
 ## Who can see what
 

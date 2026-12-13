@@ -5,7 +5,7 @@
 import { cleanNote, existingCheckIn, withId } from '../game/checkIn';
 import { findQuest } from '../game/quests';
 import type { TodayState } from '../game/today';
-import type { CheckIn, CheckInForm } from '../game/types';
+import type { Bilingual, CheckIn, CheckInForm } from '../game/types';
 import { createRandomId, loadJson, saveJson } from './localStore';
 import { completeTodayQuest } from './todayQuests';
 
@@ -61,7 +61,7 @@ export function submitCheckIn(
 
 // Saves the AI quote and response on a stored check-in, so they are not
 // asked for again. Returns the updated list, oldest first.
-export function saveReply(checkInId: string, reply: { quote: string; response: string }): CheckIn[] {
+export function saveReply(checkInId: string, reply: { quote: Bilingual; response: Bilingual }): CheckIn[] {
   const checkIns = loadCheckIns().map((checkIn) =>
     checkIn.id === checkInId ? { ...checkIn, quote: reply.quote, response: reply.response } : checkIn,
   );

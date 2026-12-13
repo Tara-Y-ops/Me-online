@@ -260,6 +260,30 @@ describe('restoredData', () => {
     expect(data.checkIns.map((c) => c.id)).toEqual(['sprint1-soc-01-2026-11-03T10:00:00.000Z', 'id-cur-01']);
   });
 
+  it('puts each saved AI reply back on its check-in', () => {
+    const data = restoredData(
+      player,
+      [row('cur-01', '2026-11-05T10:00:00+00:00'), row('soc-01', '2026-11-03T10:00:00+00:00')],
+      [],
+      DAY,
+      [
+        {
+          check_in_id: 'id-cur-01',
+          quote_zh: '开口即是光。',
+          quote_en: 'Speaking up lets the light in.',
+          response_zh: '你点了一道新菜。',
+          response_en: null, // Written before both languages were made
+        },
+      ],
+    );
+    const [soc, cur] = data.checkIns;
+    expect(cur).toMatchObject({
+      quote: { zh: '开口即是光。', en: 'Speaking up lets the light in.' },
+      response: { zh: '你点了一道新菜。' },
+    });
+    expect(soc.quote).toBeUndefined();
+  });
+
   it('restores quiz rounds oldest first, in the saved time format', () => {
     const finished = quizRoundRow(
       'user-1',

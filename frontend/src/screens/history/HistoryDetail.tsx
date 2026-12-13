@@ -7,7 +7,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { QuoteSheet } from '../../components/QuoteSheet';
 import { findQuest } from '../../game/quests';
 import type { CheckIn } from '../../game/types';
-import { TEXT } from '../../text';
+import { localizeAi, TEXT } from '../../text';
 import { CheckInFeedback, CheckInMeta } from './HistoryScreen';
 import { QuestDetailCard } from '../today/QuestDetail';
 
@@ -29,7 +29,9 @@ export function HistoryDetail({ checkIn, onBack }: HistoryDetailProps) {
           <CheckInMeta checkIn={checkIn} />
           <CheckInFeedback checkIn={checkIn} />
         </div>
-        {checkIn.quote && checkIn.response && <QuoteSheet quote={checkIn.quote} response={checkIn.response} />}
+        {checkIn.quote && checkIn.response && (
+          <QuoteSheet quote={localizeAi(checkIn.quote)} response={localizeAi(checkIn.response)} />
+        )}
       </div>
     </div>
   );

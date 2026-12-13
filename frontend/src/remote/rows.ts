@@ -13,6 +13,7 @@ import { SHORT_FORM_ITEMS, type QuizAnswers } from '../game/quiz';
 import type { QuizForm, QuizRound } from '../game/quizRounds';
 import type { TodayState } from '../game/today';
 import type {
+  Bilingual,
   Character,
   CheckIn,
   Language,
@@ -128,6 +129,34 @@ export function quizRoundRow(userId: string, round: QuizRound, now: Date): QuizR
   };
 }
 
+// The AI quote and response saved on the server for one check-in, each in
+// Chinese and English (null for a language a reply was not written in).
+// Only the columns the app needs are downloaded.
+export interface CheckInReplyRow {
+  check_in_id: string;
+  quote_zh: string | null;
+  quote_en: string | null;
+  response_zh: string | null;
+  response_en: string | null;
+}
+
+// A check-in's AI quote and response as the app keeps them.
+export interface Reply {
+  quote: Bilingual;
+  response: Bilingual;
+}
+
+// Turns the server's columns (quote_zh, quote_en, response_zh, response_en)
+// into the app's two-language texts. Missing languages stay missing.
+export function replyFromRow(row: Partial<Omit<CheckInReplyRow, 'check_in_id'>>): Reply {
+  const pick = (zh?: string | null, en?: string | null): Bilingual => ({
+    ...(zh && { zh }),
+    ...(en && { en }),
+  });
+  return { quote: pick(row.quote_zh, row.quote_en), response: pick(row.response_zh, row.response_en) };
+}
+
+
 // What has reached Supabase so far, saved on the device.
 export interface SyncState {
   userId: string; // The Supabase user the uploads belong to
@@ -178,7 +207,10 @@ export function restoredData(
   checkInRows: CheckInRow[],
   quizRoundRows: QuizRoundRow[],
   currentDay: string,
+  replyRows: CheckInReplyRow[] = [],
 ): RestoredData {
+  // Each check-in gets its AI quote and response back, matched by its id.
+  const replies = new Map(replyRows.map((row) => [row.check_in_id, row]));
   const answers = player.quiz_answers;
   const checkIns = [...checkInRows]
     .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))
@@ -195,7 +227,11 @@ export function restoredData(
           note: row.note,
           attribute: row.attribute,
         }),
-    );
+    )
+    .map((checkIn) => {
+      const row = replies.get(checkIn.id);
+      return row ? { ...checkIn, ...replyFromRow(row) } : checkIn;
+    });
 
   const startedFullTest = REMAINING_ITEMS.some((item) => answers[item.id] !== undefined);
   const savedToday = player.today; // The last game day saved, maybe not today
