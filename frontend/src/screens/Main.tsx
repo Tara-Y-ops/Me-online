@@ -262,13 +262,13 @@ export function Main(props: MainProps) {
     case 'tabs':
       return (
         <>
-          <main className="screen">
+          {/* Today is laid out as a column that fills the screen. */}
+          <main className={tab === 'today' ? 'screen screen-fill' : 'screen'}>
             {tab === 'today' && (
               <TodayTab
                 today={today}
                 onOpen={(index) => setPage({ name: 'questDetail', index })}
                 onCheckIn={(index) => setPage({ name: 'checkIn', index, from: 'tabs' })}
-                onSwap={swap}
                 onViewHistory={() => setPage({ name: 'history' })}
               />
             )}
