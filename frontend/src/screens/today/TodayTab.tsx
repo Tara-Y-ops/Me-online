@@ -1,31 +1,28 @@
-// 06-08 Today tab: today's three quests with check-in and swap, or an
-// "all done" message once every quest is checked in (PRD FR-2, FR-3.1).
-// Tapping a card opens its detail page (06a). The data lives in Main.
+// Today tab (Sprint 2 design in ui-review/): a one-line greeting and the
+// day's three quests, sized to fit one phone screen; or an "all done"
+// message once every quest is checked in (PRD v2 FR-2, FR-3).
+// Tapping a card opens its detail page, where the daily swap is. The data
+// lives in Main.
 
 import { CircleCheck, History } from 'lucide-react';
 import { QuestCard } from '../../components/QuestCard';
 import { findQuest } from '../../game/quests';
-import { canSwap, type TodayState } from '../../game/today';
+import type { TodayState } from '../../game/today';
 import { TEXT } from '../../text';
 
 interface TodayTabProps {
   today: TodayState;
   onOpen: (index: number) => void;
   onCheckIn: (index: number) => void;
-  onSwap: (index: number) => void;
   onViewHistory: () => void;
 }
 
-export function TodayTab({ today, onOpen, onCheckIn, onSwap, onViewHistory }: TodayTabProps) {
-  const doneCount = today.doneQuestIds.length;
-  const allDone = doneCount === today.quests.length;
+export function TodayTab({ today, onOpen, onCheckIn, onViewHistory }: TodayTabProps) {
+  const allDone = today.doneQuestIds.length === today.quests.length;
 
   return (
-    <>
-      <div className="screen-title-row">
-        <h1 className="screen-title">{TEXT.screenTitles.today}</h1>
-        <span className="hint">{TEXT.todayTab.progress(doneCount, today.quests.length)}</span>
-      </div>
+    <div className="today-home">
+      <h1 className="today-greeting">{TEXT.todayTab.greeting}</h1>
 
       {allDone ? (
         <div className="all-done">
@@ -38,27 +35,19 @@ export function TodayTab({ today, onOpen, onCheckIn, onSwap, onViewHistory }: To
           </button>
         </div>
       ) : (
-        <>
-          <p className="hint">
-            {TEXT.todayTab.refreshNote} · {today.swapUsed ? TEXT.todayTab.swapUsed : TEXT.todayTab.swapsLeft}
-          </p>
-          <div className="quest-list">
-            {today.quests.map((item, index) => (
-              <QuestCard
-                key={item.questId}
-                quest={findQuest(item.questId)}
-                kind={item.kind}
-                done={today.doneQuestIds.includes(item.questId)}
-                canSwap={canSwap(today, index)}
-                swapUsed={today.swapUsed}
-                onOpen={() => onOpen(index)}
-                onCheckIn={() => onCheckIn(index)}
-                onSwap={() => onSwap(index)}
-              />
-            ))}
-          </div>
-        </>
+        <div className="today-quests">
+          {today.quests.map((item, index) => (
+            <QuestCard
+              key={item.questId}
+              quest={findQuest(item.questId)}
+              kind={item.kind}
+              done={today.doneQuestIds.includes(item.questId)}
+              onOpen={() => onOpen(index)}
+              onCheckIn={() => onCheckIn(index)}
+            />
+          ))}
+        </div>
       )}
-    </>
+    </div>
   );
 }

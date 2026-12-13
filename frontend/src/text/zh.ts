@@ -24,7 +24,6 @@ export const ZH = {
   },
   // Page titles at the top of each tab.
   screenTitles: {
-    today: '今日任务',
     book: '书',
   },
 
@@ -152,10 +151,7 @@ export const ZH = {
 
   // 06-08 Today tab
   todayTab: {
-    progress: (done: number, total: number) => `${done} / ${total} 已完成`,
-    refreshNote: '每天 4:00 刷新',
-    swapsLeft: '今天还能换 1 次',
-    swapUsed: '今天已经换过了',
+    greeting: '今天，试一点新鲜。',
     minutes: (minutes: number) => `约 ${minutes} 分钟`,
     checkIn: '我做到了',
     done: '已完成',

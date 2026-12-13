@@ -27,7 +27,6 @@ export const EN: Text = {
     profile: 'Profile',
   },
   screenTitles: {
-    today: "Today's Quests",
     book: 'Book',
   },
 
@@ -142,10 +141,7 @@ export const EN: Text = {
   },
 
   todayTab: {
-    progress: (done, total) => `${done} / ${total} done`,
-    refreshNote: 'New quests daily at 4:00',
-    swapsLeft: '1 swap left today',
-    swapUsed: 'Swap used today',
+    greeting: 'A little newness today.',
     minutes: (minutes) => `About ${minutes} min`,
     checkIn: 'I did it',
     done: 'Done',

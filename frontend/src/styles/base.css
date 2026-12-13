@@ -19,6 +19,13 @@
   --color-done: #f3f2f4; /* Finished quest cards */
   --color-error: #9a3d53;
 
+  /* One color per attribute, always shown next to its name. */
+  --color-curiosity: #6f80b2;
+  --color-discipline: #4e8c86;
+  --color-social-energy: #a5792e;
+  --color-warmth: #aa677a;
+  --color-calm: #648554;
+
   /* Corner radii: small controls, cards, and large containers. */
   --radius-control: 12px;
   --radius-card: 16px;
@@ -70,6 +77,12 @@ textarea {
 .screen {
   flex: 1;
   padding: 16px 20px;
+}
+
+/* A screen whose content stretches to fill the height, e.g. Today. */
+.screen-fill {
+  display: flex;
+  flex-direction: column;
 }
 
 .screen-title {
