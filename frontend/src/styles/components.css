@@ -127,84 +127,71 @@
   accent-color: var(--color-primary);
 }
 
-/* ---------- Attribute bars (05 Initial character, Character tab) ---------- */
+/* ---------- Attribute bars (initial character, Profile "Me") ---------- */
 
+/* The five bars sit together on one white card. */
 .attribute-list {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  margin-top: 48px;
+  margin-top: 12px;
+  padding: 2px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
 }
 
-/* Low pole label, the track, high pole label. */
 .attribute-bar {
-  display: grid;
-  grid-template-columns: 40px 1fr 40px;
+  padding: 14px 0;
+}
+
+.attribute-bar + .attribute-bar {
+  border-top: 1px solid var(--color-border);
+}
+
+/* "● 外向性" on the left, "65.0% 内向" on the right. */
+.attribute-bar-heading {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  margin-bottom: 10px;
 }
 
-.attribute-pole {
+.attribute-bar-heading strong {
   font-size: 14px;
-  text-align: center;
-  color: var(--color-muted);
-}
-
-.attribute-pole-active {
   font-weight: 600;
-  color: var(--color-text);
 }
 
 .attribute-track {
   position: relative;
-  height: 8px;
-  border-radius: 999px;
+  height: 10px;
+  border-radius: 6px;
   background: var(--color-track);
+  overflow: hidden;
 }
 
-/* Centered on its left position, sitting above the track. */
-.attribute-label {
+/* Filled from the side the player leans toward (left or right is set inline). */
+.attribute-fill {
   position: absolute;
-  bottom: 18px;
-  transform: translateX(-50%);
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
+  top: 0;
+  height: 100%;
+  border-radius: 6px;
 }
 
-.attribute-marker {
+/* Exactly 50: a short mark in the middle instead of a fill. */
+.attribute-neutral {
   position: absolute;
-  top: 50%;
-  width: 22px;
-  height: 22px;
-  border: 3px solid var(--color-primary);
-  border-radius: 50%;
-  background: var(--color-surface);
-  transform: translate(-50%, -50%);
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 100%;
+  border-radius: 3px;
 }
 
-/* English pole names, such as "Conscientious", are too long for the
-   side columns, so they go under the track at both ends instead. */
-html[lang='en'] .attribute-bar {
-  grid-template-columns: 1fr 1fr;
-  grid-template-areas:
-    'track track'
-    'low high';
-  row-gap: 12px;
-}
-
-html[lang='en'] .attribute-track {
-  grid-area: track;
-}
-
-html[lang='en'] .attribute-pole {
-  grid-area: low;
-  text-align: left;
-}
-
-html[lang='en'] .attribute-pole:last-child {
-  grid-area: high;
-  text-align: right;
+.attribute-poles {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 13px;
 }
 
 /* ---------- Chips (05a self-check, 05b focus attributes) ---------- */
