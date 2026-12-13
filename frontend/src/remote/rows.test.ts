@@ -33,6 +33,7 @@ describe('playerRow', () => {
     anonymousId: 'device-1',
     profile: { name: '铃铛', consentedAt: '2026-11-01T00:00:00.000Z' },
     look: null,
+    showcase: [null, null, null],
     character: null,
     setup: null,
     today: null,
@@ -47,6 +48,7 @@ describe('playerRow', () => {
       consented_at: '2026-11-01T00:00:00.000Z',
       cover: null,
       avatar: null,
+      showcase: [null, null, null],
       scores: null,
       sides: null,
       today: null,
@@ -166,6 +168,7 @@ describe('restoredData', () => {
     full_test_at: null,
     cover: null,
     avatar: null,
+    showcase: null, // Never saved yet
     scores,
     sides,
     language: 'en',

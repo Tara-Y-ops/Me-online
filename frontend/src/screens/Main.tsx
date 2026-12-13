@@ -18,12 +18,14 @@ import { syncToServer } from '../remote/sync';
 import { loadChapters, markReadOnDevice } from '../storage/chapters';
 import { loadCheckIns, submitCheckIn } from '../storage/checkIns';
 import { loadLook, saveLook } from '../storage/look';
+import { loadShowcase, saveShowcase } from '../storage/showcase';
 import { finishRound, resumeOrStartRound, saveRoundProgress, startNewRound } from '../storage/quizRounds';
 import { openToday, swapTodayQuest } from '../storage/todayQuests';
 import { TEXT } from '../text';
 import { AuthScreen } from './account/AuthScreen';
 import { BookTab, weekRange } from './book/BookTab';
 import { ChapterScreen } from './book/ChapterScreen';
+import { BadgeScreen } from './character/BadgeScreen';
 import { EditLookScreen } from './character/EditLookScreen';
 import { ProfileTab } from './character/ProfileTab';
 import { SettingsScreen } from './character/SettingsScreen';
@@ -53,6 +55,7 @@ type Page =
   // backTo: where back returns; History unless opened from a chapter.
   | { name: 'historyDetail'; index: number; backTo?: Page }
   | { name: 'chapter'; week: string }
+  | { name: 'badge'; week: string }
   // Retake the quiz from Profile, then answer a round of the chosen form.
   | { name: 'retake' }
   | { name: 'retakeQuiz'; form: QuizForm }
@@ -85,6 +88,7 @@ export function Main(props: MainProps) {
   // Chapters are downloaded by the background sync; they are read again
   // whenever the tab changes, so new ones show up (FR-10.3).
   const [chapters, setChapters] = useState(loadChapters);
+  const [showcase, setShowcase] = useState(loadShowcase);
   useEffect(() => {
     setChapters(loadChapters());
   }, [tab]);
@@ -124,6 +128,13 @@ export function Main(props: MainProps) {
       setCheckIns(loadCheckIns());
     }
   }, [page.name]);
+
+  // Opening a chapter clears its unread dot (FR-10.3).
+  function openChapter(week: string) {
+    setChapters(markReadOnDevice(week));
+    markChapterRead(week);
+    setPage({ name: 'chapter', week });
+  }
 
   function swap(index: number) {
     setToday(swapTodayQuest(today, index, character, setup));
@@ -203,6 +214,28 @@ export function Main(props: MainProps) {
           onBack={() => setPage(page.backTo ?? { name: 'history' })}
         />
       );
+
+    case 'badge': {
+      const chapter = chapters.find((c) => c.week === page.week);
+      if (!chapter) {
+        return null;
+      }
+      return (
+        <BadgeScreen
+          chapter={chapter}
+          weekLabel={weekRange(chapter.week)}
+          chapters={chapters}
+          showcase={showcase}
+          onShowcaseChange={(next) => {
+            setShowcase(next);
+            saveShowcase(next);
+            syncToServer(); // The showcase belongs to the player (FR-9.1)
+          }}
+          onOpenChapter={() => openChapter(chapter.week)}
+          onBack={() => setPage(TABS)}
+        />
+      );
+    }
 
     case 'chapter': {
       const chapter = chapters.find((c) => c.week === page.week);
@@ -321,12 +354,7 @@ export function Main(props: MainProps) {
                 checkIns={checkIns}
                 currentWeek={weekOf(gameDay())}
                 chapters={chapters}
-                onOpenChapter={(week) => {
-                  // Opening a chapter clears its unread dot (FR-10.3).
-                  setChapters(markReadOnDevice(week));
-                  markChapterRead(week);
-                  setPage({ name: 'chapter', week });
-                }}
+                onOpenChapter={openChapter}
                 onOpenHistory={() => setPage({ name: 'history' })}
               />
             )}
@@ -339,6 +367,9 @@ export function Main(props: MainProps) {
                 onEditLook={() => setPage({ name: 'editLook' })}
                 onOpenSettings={() => setPage({ name: 'settings' })}
                 onRetake={() => setPage({ name: 'retake' })}
+                chapters={chapters}
+                showcase={showcase}
+                onOpenBadge={(week) => setPage({ name: 'badge', week })}
               />
             )}
           </main>

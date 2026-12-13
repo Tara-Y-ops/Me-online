@@ -300,3 +300,119 @@ button.settings-row {
 .settings-note {
   margin-top: 6px;
 }
+
+/* ---------- Badges (FR-6, FR-5.2) ---------- */
+
+.badge-image {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* No image yet: a soft dashed circle ("In progress"). */
+.badge-image-pending {
+  border: 1px dashed var(--color-border-strong);
+  background: var(--color-tint);
+}
+
+/* A filled showcase slot: the badge and its name. */
+.showcase-slot-filled {
+  border-style: solid;
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 8px;
+  margin-top: 20px;
+}
+
+.badge-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.badge-tile .hint {
+  margin: 0;
+  font-size: 11px;
+}
+
+.badge-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.badge-name {
+  margin: 16px 0 4px;
+  font-size: 22px;
+}
+
+.badge-detail .book-entry {
+  margin-top: 20px;
+  text-align: left;
+}
+
+.badge-detail .form-heading {
+  align-self: flex-start;
+}
+
+/* Three slots to pick from; the one holding this badge is highlighted. */
+.showcase-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.showcase-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 72px;
+  padding: 8px 4px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.showcase-choice .hint {
+  margin: 0;
+}
+
+.showcase-choice-current {
+  border-style: solid;
+  border-color: var(--color-primary);
+  background: var(--color-tint);
+}
+
+.showcase-actions {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.showcase-actions .button-secondary {
+  padding: 10px 4px;
+  font-size: 14px;
+}

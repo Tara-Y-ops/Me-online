@@ -277,7 +277,18 @@ export const ZH = {
     showcase: '展示位',
     emptySlot: '空位',
     pages: { me: '我', badges: '徽章' },
-    badgesEmpty: '打卡之后，徽章会出现在这里',
+    badgesEmpty: '一周打卡满 3 次，下周一会收到这一章的徽章',
+    badgeCount: (count: number) => `徽章 ${count} 枚`,
+  },
+
+  // A badge's details and the showcase (FR-6.3, FR-5.2)
+  badge: {
+    title: '徽章详情',
+    inProgress: '生成中，联网后会补上',
+    showcase: '放进展示位',
+    moveLeft: '往前移',
+    moveRight: '往后移',
+    remove: '移出展示位',
   },
 
   characterTab: {

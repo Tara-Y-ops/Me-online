@@ -25,6 +25,7 @@ One row per player. It is updated whenever the player's data changes.
 | `cover`, `avatar` | text | The Profile look the player picked, as preset IDs such as `cover-2` and `avatar-5` (FR-5.1), or null if not picked yet |
 | `quiz_answers` | jsonb | Sprint 1 only: BFI-2 item number → answer from 1 to 5, for the quiz and full test. No longer written; quiz answers are in `quiz_rounds` |
 | `full_test_at` | timestamptz | Sprint 1 only: when the full 60-item test was finished, or null. No longer set |
+| `showcase` | jsonb | The three Profile showcase slots, each a chapter's week (its badge) or null (FR-5.2) |
 | `scores` | jsonb | Attribute → current score from 0 to 100, set only by the quiz |
 | `sides` | jsonb | Attribute → `low`, `high`, or `neutral` |
 | `week_start` | jsonb | Sprint 1 only: the scores at the start of the week, for the weekly limit. No longer written |
@@ -170,6 +171,7 @@ These localStorage keys all start with `me-online:`.
 | `shownQuests` | Every quest shown on Today, including swapped-out ones, with its game day. Quests from the last 7 days are not drawn again. (Sprint 1 used `shownQuestIds`, without days, which is now ignored.) |
 | `aiQuests` | This player's AI-written quests, downloaded from `ai_quests` on each sync and added to the quest bank when the app opens |
 | `chapters` | The player's weekly chapters and badges, newest first, downloaded on each sync; a chapter opened on this device keeps its read time until the server has it |
+| `showcase` | The three showcase slots, each a chapter's week or null |
 | `checkIns` | Every check-in, oldest first |
 | `language` | `zh` or `en`, the interface language |
 | `syncState` | The Supabase user the uploads belong to, and how many check-ins have been uploaded |
