@@ -3,17 +3,33 @@
 
 /* ---------- Global ---------- */
 
-/* Colors follow the grayscale Sprint 1 wireframes. */
+/* The Sprint 2 theme, from the approved design in ui-review/: milk lilac
+   with deep purple. Use these variables instead of writing colors. */
 :root {
-  --color-text: #1f1f1f;
-  --color-muted: #8a8a8a;
-  --color-border: #d4d4d4;
+  --color-text: #292431;
+  --color-muted: #6f6475;
+  --color-border: #ded7e5; /* Thin lines around cards and between rows */
+  --color-border-strong: #a698b3; /* Inputs, options, and secondary buttons */
   --color-surface: #ffffff;
-  --color-background: #f3f3f3;
-  --color-primary: #333333;
+  --color-background: #f7f5f8;
+  --color-primary: #7e64a6; /* Main buttons, selected states, focus */
+  --color-primary-dark: #604776; /* Text on the tint */
+  --color-tint: #efe9f5; /* Selected options, tags */
+  --color-track: #ece8f0; /* Empty bars and tracks */
+  --color-done: #f3f2f4; /* Finished quest cards */
+  --color-error: #9a3d53;
 
-  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', sans-serif;
+  /* Corner radii: small controls, cards, and large containers. */
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-container: 20px;
+
+  /* Serif type from fonts already on the phone; nothing is downloaded, so it
+     works in mainland China (NFR-4). Phones without a Chinese serif font fall
+     back to their usual font. */
+  font-family: 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun',
+    serif;
+  line-height: 1.5;
   color: var(--color-text);
   background: var(--color-background);
 }
@@ -26,19 +42,28 @@ body {
   margin: 0;
 }
 
-button {
+button,
+input,
+textarea {
   font: inherit;
   color: inherit;
 }
 
-/* App column: full width on phones, a centered phone-width column on larger screens. */
+/* A clear purple ring for keyboard focus. */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* App column: full width on phones, a centered phone-width column on larger
+   screens. The pale background lets white cards stand out. */
 .app {
   display: flex;
   flex-direction: column;
   max-width: 480px;
   min-height: 100dvh;
   margin: 0 auto;
-  background: var(--color-surface);
+  background: var(--color-background);
 }
 
 /* Scrollable page area above the navigation bar. */
@@ -77,8 +102,19 @@ button {
 }
 
 .bottom-nav-item[aria-current='page'] {
-  color: var(--color-text);
+  color: var(--color-primary-dark);
   font-weight: 600;
+}
+
+/* The current tab's icon sits on a small tinted pill. */
+.bottom-nav-item svg {
+  box-sizing: content-box;
+  padding: 3px 14px;
+  border-radius: 8px;
+}
+
+.bottom-nav-item[aria-current='page'] svg {
+  background: var(--color-tint);
 }
 
 /* ---------- Pages with a header, body, and bottom button ---------- */
@@ -97,6 +133,7 @@ button {
   height: 56px;
   padding: 0 8px;
   border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .page-header h1 {
@@ -127,9 +164,9 @@ button {
   width: 100%;
   padding: 16px;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-surface);
   font-size: 17px;
   font-weight: 600;
   cursor: pointer;
@@ -160,8 +197,8 @@ button {
 .text-input {
   width: 100%;
   padding: 14px 16px;
-  border: 2px solid var(--color-text);
-  border-radius: 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
   font: inherit;
   font-size: 17px;
 }
@@ -176,9 +213,10 @@ button {
 .button-secondary {
   width: 100%;
   padding: 16px;
-  border: 1.5px solid var(--color-text);
-  border-radius: 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
   background: var(--color-surface);
+  color: var(--color-primary-dark);
   font-size: 17px;
   font-weight: 600;
   cursor: pointer;

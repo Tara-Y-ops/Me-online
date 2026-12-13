@@ -6,7 +6,7 @@ import { Bird, Cat, Dog, Fish, Flower2, Rabbit, Star, Turtle, type LucideIcon } 
 import type { AvatarId, CoverId } from '../game/look';
 
 export const COVER_BACKGROUNDS: Record<CoverId, string> = {
-  'cover-1': '#ececec',
+  'cover-1': '#e9e2ee', // The theme's pale lilac
   'cover-2': 'linear-gradient(135deg, #fde2e4, #fad2e1)',
   'cover-3': 'linear-gradient(135deg, #e2ece9, #bee1e6)',
   'cover-4': 'linear-gradient(135deg, #fff1c1, #ffd6a5)',

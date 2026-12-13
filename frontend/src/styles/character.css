@@ -33,8 +33,9 @@
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  border: 1px solid var(--color-text);
+  border: none;
   border-radius: 999px;
+  color: var(--color-primary-dark);
   background: var(--color-surface);
   font: inherit;
   font-size: 13px;
@@ -67,10 +68,11 @@
   justify-content: center;
   width: 64px;
   height: 64px;
-  border: 1.5px solid var(--color-text);
+  border: 3px solid var(--color-surface);
   border-radius: 50%;
-  background: var(--color-surface);
-  color: var(--color-muted);
+  background: var(--color-tint);
+  box-shadow: 0 0 0 1px var(--color-border);
+  color: var(--color-primary-dark);
 }
 
 .profile-name {
@@ -102,8 +104,8 @@
   justify-content: center;
   gap: 4px;
   aspect-ratio: 1;
-  border: 1.5px dashed var(--color-muted);
-  border-radius: 12px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-control);
   color: var(--color-muted);
   font-size: 13px;
 }
@@ -117,7 +119,7 @@
   height: 96px;
   margin-bottom: 32px;
   padding: 0 16px;
-  border-radius: 14px;
+  border-radius: var(--radius-card);
 }
 
 .look-preview .avatar {
@@ -140,8 +142,8 @@
 
 .look-cover {
   height: 56px;
-  border: 1.5px solid var(--color-border);
-  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
 
@@ -149,10 +151,10 @@
   cursor: pointer;
 }
 
-/* The picked cover or avatar gets a thick dark border. */
+/* The picked cover or avatar gets a thick purple ring. */
 .look-cover[aria-checked='true'],
 .look-avatar[aria-checked='true'] {
-  border: 3px solid var(--color-text);
+  box-shadow: 0 0 0 3px var(--color-primary);
 }
 
 /* ---------- Me / Badges tabs ---------- */
@@ -160,7 +162,7 @@
 .profile-tabs {
   display: flex;
   margin-top: 20px;
-  border-bottom: 1px solid #ececec;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .profile-tab {
@@ -175,8 +177,8 @@
 }
 
 .profile-tab[aria-selected='true'] {
-  border-bottom-color: var(--color-text);
-  color: var(--color-text);
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary-dark);
   font-weight: 600;
 }
 
@@ -221,9 +223,9 @@
   width: 100%;
   margin-top: 16px;
   padding: 16px;
-  border: 1.5px dashed var(--color-text);
-  border-radius: 14px;
-  background: none;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -250,8 +252,9 @@
 }
 
 .settings-group {
-  border: 1.5px solid var(--color-text);
-  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
   overflow: hidden;
 }
 
@@ -274,7 +277,7 @@ button.settings-row {
 }
 
 .settings-row + .settings-row {
-  border-top: 1px solid #ececec;
+  border-top: 1px solid var(--color-border);
 }
 
 .settings-value {
@@ -296,7 +299,7 @@ button.settings-row {
 /* A language option under the language row, slightly indented. */
 .settings-option {
   padding-left: 28px;
-  background: #f7f7f7;
+  background: var(--color-background);
 }
 
 .settings-note {
