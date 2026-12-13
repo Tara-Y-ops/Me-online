@@ -136,7 +136,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 ### FR-9 Data and sync (changes FR-9)
 
 - **FR-9.1** Guest mode, sign-in, sync, privacy, and data deletion stay as in V1. The new data also belongs to the player: daily sets and swaps, quiz rounds, the showcase, badge status, AI responses, chapters, and AI quests.
-- **FR-9.2** Offline, check-ins on quests already drawn are saved on the device and marked as waiting to sync. The result shows "Saved. Will sync when you're online", and the badge shows "In progress" until it is created. Retries do not change the check-in time or count the check-in twice. Drawing quests, creating AI content, and restoring on a new device need a connection.
+- **FR-9.2** Offline, check-ins on quests already drawn are saved on the device and upload quietly once the phone is back online. There is no offline message; the result looks the same online or offline. The badge shows "In progress" until it is created, with a note that it is made once the phone is online. Retries do not change the check-in time or count the check-in twice. Drawing quests, creating AI content, and restoring on a new device need a connection.
 - **FR-9.3** If a check-in syncs after its week has ended and brings the week to 3 check-ins, that week's chapter is created. If the chapter already exists, the check-in is listed in a "Synced later" section at the end of the chapter, with a link to it. The chapter text is not rewritten, and the week's check-in count in the contents is updated.
 
 ### FR-11 AI content (new)
