@@ -183,6 +183,13 @@ export const ZH = {
   },
 
   // 10-12, 21 Check-in result
+  // This week's progress toward the weekly chapter (FR-3.5)
+  weekProgress: {
+    count: (count: number) => `本周已打卡 ${count} 次`,
+    toUnlock: (left: number) => `再打卡 ${left} 次，解锁本周章节`,
+    unlocked: '本周章节已解锁，下周一送到',
+  },
+
   checkInResult: {
     title: '打卡完成！',
     saved: (pole: string) => `打卡已保存 · ${pole}`,

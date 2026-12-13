@@ -28,6 +28,8 @@ describe('English text', () => {
   });
 
   it('uses singular and plural correctly', () => {
+    expect(EN.weekProgress.toUnlock(1)).toBe("1 more check-in to unlock this week's chapter");
+    expect(EN.weekProgress.toUnlock(2)).toBe("2 more check-ins to unlock this week's chapter");
     expect(EN.characterTab.checkInCount(0)).toBe('0 check-ins so far');
   });
 

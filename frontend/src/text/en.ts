@@ -169,6 +169,12 @@ export const EN: Text = {
     save: 'Save check-in',
   },
 
+  weekProgress: {
+    count: (n) => `${count(n, 'check-in')} this week`,
+    toUnlock: (left) => `${count(left, 'more check-in')} to unlock this week's chapter`,
+    unlocked: "This week's chapter is unlocked. It arrives next Monday.",
+  },
+
   checkInResult: {
     title: 'Checked in!',
     saved: (pole) => `Saved · ${pole}`,
