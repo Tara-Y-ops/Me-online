@@ -1,8 +1,10 @@
-// History detail: the full quest and the player's check-in for it, opened by
+// History detail: the full quest and the player's check-in for it, with the
+// AI quote and response once they exist (PRD v2 FR-3.4, FR-7.1). Opened by
 // tapping a card on the History page. Read only, so there is no check-in or
 // swap button.
 
 import { PageHeader } from '../../components/PageHeader';
+import { QuoteSheet } from '../../components/QuoteSheet';
 import { findQuest } from '../../game/quests';
 import type { CheckIn } from '../../game/types';
 import { TEXT } from '../../text';
@@ -27,6 +29,7 @@ export function HistoryDetail({ checkIn, onBack }: HistoryDetailProps) {
           <CheckInMeta checkIn={checkIn} />
           <CheckInFeedback checkIn={checkIn} />
         </div>
+        {checkIn.quote && checkIn.response && <QuoteSheet quote={checkIn.quote} response={checkIn.response} />}
       </div>
     </div>
   );

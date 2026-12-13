@@ -58,3 +58,13 @@ export function submitCheckIn(
 
   return { today: nextToday, checkIn };
 }
+
+// Saves the AI quote and response on a stored check-in, so they are not
+// asked for again. Returns the updated list, oldest first.
+export function saveReply(checkInId: string, reply: { quote: string; response: string }): CheckIn[] {
+  const checkIns = loadCheckIns().map((checkIn) =>
+    checkIn.id === checkInId ? { ...checkIn, quote: reply.quote, response: reply.response } : checkIn,
+  );
+  saveJson(CHECK_INS_KEY, checkIns);
+  return checkIns;
+}

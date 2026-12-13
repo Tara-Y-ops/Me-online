@@ -178,6 +178,7 @@ export const EN: Text = {
   checkInResult: {
     title: 'Checked in!',
     saved: (pole) => `Saved · ${pole}`,
+    writing: 'Writing…',
     done: 'Done',
   },
 
