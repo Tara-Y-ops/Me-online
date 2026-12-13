@@ -201,6 +201,9 @@ export const EN: Text = {
     ideasNote: "These are only ideas; they don't change your quests.",
     quizHeading: "This week's quiz result",
     badgeHeading: "This chapter's badge",
+    syncedLater: (n) => `Synced later (${n})`,
+    collapse: 'Collapse this chapter',
+    expand: 'Expand this chapter',
     allCheckIns: 'All check-ins',
   },
 

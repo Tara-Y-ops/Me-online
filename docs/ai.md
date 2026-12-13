@@ -44,7 +44,7 @@ The function checks the caller's sign-in token itself. The app's public key alon
 | Function | What it does | Status |
 | --- | --- | --- |
 | `write-quests` | Writes one player's 20 quests for one week (2 per pole), in Chinese and English, from their check-ins of the last two weeks and avoiding every title already in their pool. Only callable with the `WRITE_QUESTS_SECRET` (the weekly job); does nothing if that week's quests exist. Saves to `ai_quests` only if all 20 are well formed | Every Monday from D4b |
-| `write-chapter` | Writes one player's chapter for one finished week with 3+ check-ins: the four parts and the badge name and description in both languages (`qwen-plus`), and the badge image (Wan, default `wanx2.1-t2i-turbo`, set `WAN_IMAGE_MODEL` to change). Saves the chapter first, then the image; a later run retries a missing image. Uses the same job secret as `write-quests` | Every Monday (F1) |
+| `write-chapter` | Writes one player's chapter for one finished week with 3+ check-ins: the four parts and the badge name and description in both languages (`qwen-plus`), and the badge image (Wan, default `wanx2.1-t2i-turbo`, set `WAN_IMAGE_MODEL` to change). Saves the chapter first, then the image; a later run retries a missing image. Uses the same job secret as `write-quests` | Hourly, for any week that needs it |
 | `check-in-reply` | Takes a check-in and its id, returns the quote and response in Chinese and English. Returns the saved reply if there is one; otherwise writes one, avoiding the player's last 20 quotes, and saves it in `check_in_replies`. At most 6 new replies per player in 24 hours | Saving from D2a; used by the app from D2b |
 
 The app asks `check-in-reply` when a check-in's result opens. If that fails (offline, or a model error), each background sync asks again for check-ins of the last 7 game days that still have no reply, one at a time, stopping at the first failure. Signing in on a new phone downloads the saved replies without writing new ones.
@@ -65,7 +65,7 @@ To check the last runs, in the SQL Editor:
 select status_code, content::text, created from net._http_response order by created desc limit 20;
 ```
 
-The weekly chapters job (`20261219000100_weekly_chapters_job.sql`) works the same way: `request_weekly_chapters()` runs at the same times, calls `write-chapter` for each player with at least 3 check-ins in the week that just ended, and shares the same secret. `write-chapter` is also deployed with `--no-verify-jwt`.
+The chapters job (`20261221000000_chapter_catch_up.sql`) runs every hour at :10. `request_weekly_chapters()` finds every finished week with at least 3 check-ins that has no chapter yet, or whose badge image is missing, and calls `write-chapter` for up to 30 of them, sharing the same secret. So past weeks are caught up, a week completed by a late sync gets its chapter within an hour (FR-9.3), and failures keep being retried. `write-chapter` is also deployed with `--no-verify-jwt`.
 
 ## Cost
 

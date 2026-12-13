@@ -80,6 +80,9 @@ export interface Chapter {
   link: Bilingual; // Link to earlier weeks
   linkCheckInIds: string[];
   ideas: Bilingual; // Ideas for next week
+  // The check-ins it was written from; null for chapters written before this
+  // was recorded. Check-ins of its week not in here synced later (FR-9.3).
+  checkInIds: string[] | null;
   // The quiz result current when the week ended (FR-10.6), or null.
   quizSnapshot: { form: 'short' | 'full'; completedAt: string; scores: Record<AttributeId, number> } | null;
   badge: { name: Bilingual; description: Bilingual; imagePath: string | null };

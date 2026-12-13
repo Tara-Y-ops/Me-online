@@ -108,6 +108,9 @@ Deno.serve(async (request) => {
         ...text,
         moment_check_in_ids: moment_check_in_ids.filter((id) => thisWeekIds.has(id)),
         link_check_in_ids: link_check_in_ids.filter((id) => allIds.has(id)),
+        // Every check-in the chapter was written from, so check-ins of this
+        // week that sync later can be listed apart (FR-9.3).
+        check_in_ids: [...thisWeekIds],
         quiz_snapshot: await quizSnapshot(userId, weekEnd),
         model: TEXT_MODEL,
       }),

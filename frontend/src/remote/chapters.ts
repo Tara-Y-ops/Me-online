@@ -21,6 +21,7 @@ interface ChapterRow {
   link_check_in_ids: string[];
   ideas_zh: string;
   ideas_en: string;
+  check_in_ids: string[] | null;
   quiz_snapshot: { form: 'short' | 'full'; completed_at: string; scores: Record<AttributeId, number> } | null;
   badge_name_zh: string;
   badge_name_en: string;
@@ -40,6 +41,7 @@ export function chapterFromRow(row: ChapterRow): Chapter {
     link: { zh: row.link_zh, en: row.link_en },
     linkCheckInIds: row.link_check_in_ids,
     ideas: { zh: row.ideas_zh, en: row.ideas_en },
+    checkInIds: row.check_in_ids ?? null,
     quizSnapshot: row.quiz_snapshot
       ? { form: row.quiz_snapshot.form, completedAt: row.quiz_snapshot.completed_at, scores: row.quiz_snapshot.scores }
       : null,

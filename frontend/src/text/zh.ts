@@ -218,6 +218,9 @@ export const ZH = {
     ideasNote: '这些只是灵感，不会改变任务安排。',
     quizHeading: '这一周的测验结果',
     badgeHeading: '这一章的徽章',
+    syncedLater: (count: number) => `后来同步的打卡（${count}）`,
+    collapse: '收起这一章',
+    expand: '展开这一章',
     allCheckIns: '所有打卡',
   },
 
