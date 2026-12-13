@@ -58,7 +58,7 @@ export async function recentQuotes(userId: string, count: number): Promise<strin
 }
 
 // Saves a new reply. If two requests for the same check-in race, the first
-// one wins and the second is ignored.
+// one wins and the second is ignored; the caller then reads the saved one.
 export async function saveReply(row: Reply & { user_id: string; check_in_id: string; model: string }): Promise<void> {
   const response = await fetch(`${URL}/rest/v1/check_in_replies?on_conflict=user_id,check_in_id`, {
     method: 'POST',

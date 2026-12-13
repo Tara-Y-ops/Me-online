@@ -13,7 +13,21 @@ import { loadLanguage } from '../storage/language';
 import { replyFromRow, type Reply } from './rows';
 import { ensureSignedIn, supabase } from './supabase';
 
-export async function requestReply(checkIn: CheckIn): Promise<Reply | null> {
+// Requests still on their way, by check-in id. The result card and the
+// background sync can ask for the same check-in at once; the second one
+// waits for the first, so a reply is never written twice.
+const inFlight = new Map<string, Promise<Reply | null>>();
+
+export function requestReply(checkIn: CheckIn): Promise<Reply | null> {
+  let request = inFlight.get(checkIn.id);
+  if (!request) {
+    request = askServer(checkIn).finally(() => inFlight.delete(checkIn.id));
+    inFlight.set(checkIn.id, request);
+  }
+  return request;
+}
+
+async function askServer(checkIn: CheckIn): Promise<Reply | null> {
   if (!supabase || !(await ensureSignedIn())) {
     return null;
   }

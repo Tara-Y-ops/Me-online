@@ -62,7 +62,9 @@ Deno.serve(async (request) => {
       return json(reply, 502);
     }
     await saveReply({ user_id: userId, check_in_id: checkInId, ...reply, model: MODEL });
-    return json(reply);
+    // If another request for this check-in saved first, its reply is the
+    // one kept, so return that one: every caller sees the same reply.
+    return json((await savedReply(userId, checkInId)) ?? reply);
   } catch (error) {
     return json({ error: String(error) }, 500);
   }
