@@ -1,16 +1,17 @@
 // What the AI is asked for one check-in: a short original quote and a one-
-// or two-sentence response (PRD v2 FR-3.3, FR-3.4, FR-11.2). Kept apart from
-// the request code so the wording is easy to review and change.
+// or two-sentence response, each in Chinese and English (PRD v2 FR-3.3,
+// FR-3.4, FR-8.2, FR-11.2). Kept apart from the request code so the wording
+// is easy to review and change.
 
 export type Reaction = 'liked' | 'okay' | 'disliked';
 export type Language = 'zh' | 'en';
 
 export interface CheckInInput {
-  questTitle: string; // In the player's language
+  questTitle: { zh: string; en: string };
   reaction: Reaction;
-  note: string; // May be empty
-  language: Language; // The player's language when the check-in was made (FR-8.2)
-  recentQuotes: string[]; // Quotes this player saw lately, to avoid repeating them
+  note: string; // May be empty; written in the player's language
+  language: Language; // The player's language when checking in, i.e. the note's
+  recentQuotes: string[]; // Quotes this player saw lately (either language), to avoid repeating them
 }
 
 const REACTION_WORDS: Record<Language, Record<Reaction, string>> = {
@@ -18,17 +19,18 @@ const REACTION_WORDS: Record<Language, Record<Reaction, string>> = {
   en: { liked: 'liked it', okay: 'it was okay', disliked: 'disliked it' },
 };
 
-// The rules, written once in English. The model answers in the player's
-// language, which the user message names.
+// The rules, written once in English. The model answers in both languages.
 const SYSTEM_PROMPT = `You write for Me Online, an app where players try small real-life quests and say how each one felt.
-For one check-in, write two things and answer only with JSON: {"quote": "...", "response": "..."}.
+For one check-in, write a quote and a response, each in simplified Chinese and in English, and answer only with JSON:
+{"quote_zh": "...", "quote_en": "...", "response_zh": "...", "response_en": "..."}
+The Chinese and English versions say the same thing, each written naturally in its own language rather than translated word for word.
 
 quote:
 - One short, original line in the style of a proverb or quote. Write it yourself.
 - Never attribute it to anyone and never present it as a famous quote.
 - It fits the quest's theme. If the player disliked the quest, make it gentle and accepting, never pushy.
 - Chinese: at most 30 characters. English: at most 20 words.
-- It must differ clearly from every quote in "recent quotes".
+- It must differ clearly from every quote in "recent quotes", in either language.
 
 response:
 - One or two sentences that reply to this check-in, warm and plain, like a friend would.
@@ -38,17 +40,13 @@ response:
 - If there is no note, keep it short and speak about the quest itself.
 - Do not thank the player for sharing, and avoid stock phrases like "Thanks for sharing" or "感谢分享".
 - Do not mention scores, personality types, or labels. Do not say one way of being is better.
-- A dislike is useful information, never a failure.
-
-Write both in the language the user message asks for.`;
+- A dislike is useful information, never a failure.`;
 
 export function buildMessages(input: CheckInInput) {
-  const language = input.language === 'zh' ? 'Chinese (simplified)' : 'English';
   const user = [
-    `Language: ${language}`,
-    `Quest: ${input.questTitle}`,
-    `Reaction: ${REACTION_WORDS[input.language][input.reaction]}`,
-    `Note: ${input.note || '(none)'}`,
+    `Quest: ${input.questTitle.zh} / ${input.questTitle.en}`,
+    `Reaction: ${REACTION_WORDS.en[input.reaction]} (${REACTION_WORDS.zh[input.reaction]})`,
+    `Note (written in ${input.language === 'zh' ? 'Chinese' : 'English'}): ${input.note || '(none)'}`,
     `Recent quotes: ${input.recentQuotes.length > 0 ? input.recentQuotes.join(' | ') : '(none)'}`,
   ].join('\n');
 

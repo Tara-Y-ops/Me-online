@@ -1,5 +1,6 @@
 // Supabase Edge Function: the quote and response for one check-in
-// (PRD v2 FR-3.3, FR-3.4, FR-11). See docs/ai.md.
+// (PRD v2 FR-3.3, FR-3.4, FR-8.2, FR-11), each written in Chinese and
+// English so the app can show the player's current language. See docs/ai.md.
 //
 // For each call:
 // 1. Only a signed-in app user may call (every phone has an anonymous user).
@@ -12,7 +13,7 @@
 //    the app still gets it later.
 // The API key is the DASHSCOPE_API_KEY secret and never reaches the phone.
 
-import { recentQuotes, repliesInLastDay, savedReply, saveReply, signedInUserId } from './db.ts';
+import { recentQuotes, repliesInLastDay, savedReply, saveReply, signedInUserId, type Reply } from './db.ts';
 import { buildMessages, type CheckInInput } from './prompt.ts';
 
 // Model Studio's mainland China (Beijing) endpoint. A key only works on the
@@ -60,16 +61,16 @@ Deno.serve(async (request) => {
     if ('error' in reply) {
       return json(reply, 502);
     }
-    await saveReply({ user_id: userId, check_in_id: checkInId, ...reply, language: input.language, model: MODEL });
+    await saveReply({ user_id: userId, check_in_id: checkInId, ...reply, model: MODEL });
     return json(reply);
   } catch (error) {
     return json({ error: String(error) }, 500);
   }
 });
 
-// Asks Qwen for {quote, response}. On failure, returns Model Studio's error
-// message, which never contains the API key.
-async function writeReply(input: CheckInInput): Promise<{ quote: string; response: string } | { error: string }> {
+// Asks Qwen for the quote and response in both languages. On failure,
+// returns Model Studio's error message, which never contains the API key.
+async function writeReply(input: CheckInInput): Promise<Reply | { error: string }> {
   const apiKey = Deno.env.get('DASHSCOPE_API_KEY')?.trim(); // In case a space was pasted with it
   if (!apiKey) {
     return { error: 'DASHSCOPE_API_KEY is not set' };
@@ -89,10 +90,16 @@ async function writeReply(input: CheckInInput): Promise<{ quote: string; respons
   }
   const data = await reply.json();
   const content = JSON.parse(data.choices?.[0]?.message?.content ?? '{}');
-  if (typeof content.quote !== 'string' || typeof content.response !== 'string') {
+  const parts = ['quote_zh', 'quote_en', 'response_zh', 'response_en'] as const;
+  if (!parts.every((part) => typeof content[part] === 'string' && content[part].trim())) {
     return { error: 'Model gave an unexpected answer' };
   }
-  return { quote: content.quote.trim(), response: content.response.trim() };
+  return {
+    quote_zh: content.quote_zh.trim(),
+    quote_en: content.quote_en.trim(),
+    response_zh: content.response_zh.trim(),
+    response_en: content.response_en.trim(),
+  };
 }
 
 // Checks the request body and keeps only what the prompt needs. Recent
@@ -101,14 +108,15 @@ function readInput(body: unknown): Omit<CheckInInput, 'recentQuotes'> | null {
   const b = body as Partial<CheckInInput> | null;
   if (
     !b ||
-    typeof b.questTitle !== 'string' ||
+    typeof b.questTitle?.zh !== 'string' ||
+    typeof b.questTitle?.en !== 'string' ||
     !['liked', 'okay', 'disliked'].includes(b.reaction as string) ||
     !['zh', 'en'].includes(b.language as string)
   ) {
     return null;
   }
   return {
-    questTitle: b.questTitle.slice(0, 100),
+    questTitle: { zh: b.questTitle.zh.slice(0, 100), en: b.questTitle.en.slice(0, 100) },
     reaction: b.reaction!,
     note: typeof b.note === 'string' ? b.note.slice(0, 200) : '',
     language: b.language!,

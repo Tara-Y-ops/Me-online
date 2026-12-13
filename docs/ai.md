@@ -21,6 +21,10 @@ Why this choice:
 - **Account works.** The international site (Singapore) was tried first, but its risk control blocked the new account (`RISK.RISK_CONTROL_REJECTION`), so every model call was refused. The mainland site needs a Chinese phone number and real-name verification, and then works.
 - **Calls come from Supabase, not the phone.** Supabase's servers call Beijing; the phone only talks to Supabase.
 
+## Languages
+
+Every piece of AI content is written in both Chinese and English when it is made (PRD FR-8.2). The app shows the player's current language, so switching language shows the other version at once, with no new call. The two versions say the same thing, each written naturally rather than translated word for word.
+
 ## How a call works
 
 The phone never talks to the AI. It calls a Supabase Edge Function, which calls the model with the API key and returns the result. The key is stored only as a Supabase secret.
@@ -39,7 +43,7 @@ The function checks the caller's sign-in token itself. The app's public key alon
 
 | Function | What it does | Status |
 | --- | --- | --- |
-| `check-in-reply` | Takes a check-in and its id, returns `{quote, response}`. Returns the saved reply if there is one; otherwise writes one, avoiding the player's last 20 quotes, and saves it in `check_in_replies`. At most 6 new replies per player in 24 hours | Saving from D2a; used by the app from D2b |
+| `check-in-reply` | Takes a check-in and its id, returns the quote and response in Chinese and English. Returns the saved reply if there is one; otherwise writes one, avoiding the player's last 20 quotes, and saves it in `check_in_replies`. At most 6 new replies per player in 24 hours | Saving from D2a; used by the app from D2b |
 
 The app asks `check-in-reply` when a check-in's result opens. If that fails (offline, or a model error), each background sync asks again for check-ins of the last 7 game days that still have no reply, one at a time, stopping at the first failure. Signing in on a new phone downloads the saved replies without writing new ones.
 

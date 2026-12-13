@@ -24,8 +24,23 @@ export function existingCheckIn(checkIns: CheckIn[], questId: string, day: strin
 
 // Sprint 1 check-ins have no id. They get one made from their quest and
 // time, which never changes, so the same check-in always has the same id.
-export function withId(checkIn: Omit<CheckIn, 'id'> & { id?: string }): CheckIn {
-  return { ...checkIn, id: checkIn.id ?? `sprint1-${checkIn.questId}-${checkIn.createdAt}` };
+// A quote or response saved as plain text, from before replies were written
+// in both languages, is kept and shown in either language.
+export function withId(
+  checkIn: Omit<CheckIn, 'id' | 'quote' | 'response'> & {
+    id?: string;
+    quote?: CheckIn['quote'] | string;
+    response?: CheckIn['response'] | string;
+  },
+): CheckIn {
+  const bilingual = (text: CheckIn['quote'] | string | undefined) =>
+    typeof text === 'string' ? { zh: text, en: text } : text;
+  return {
+    ...checkIn,
+    id: checkIn.id ?? `sprint1-${checkIn.questId}-${checkIn.createdAt}`,
+    quote: bilingual(checkIn.quote),
+    response: bilingual(checkIn.response),
+  };
 }
 
 // How many game days back the app fills in a missing AI quote and response,

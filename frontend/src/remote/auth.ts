@@ -81,7 +81,7 @@ export async function signIn(email: string, password: string): Promise<SignInRes
       client.from('quiz_rounds').select('*').eq('user_id', userId).returns<QuizRoundRow[]>(),
       client
         .from('check_in_replies')
-        .select('check_in_id, quote, response')
+        .select('check_in_id, quote_zh, quote_en, response_zh, response_en')
         .eq('user_id', userId)
         .returns<CheckInReplyRow[]>(),
     ]);

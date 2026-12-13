@@ -6,9 +6,13 @@ const URL = Deno.env.get('SUPABASE_URL');
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const HEADERS = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' };
 
+// Each part in Chinese and English (FR-8.2). Replies saved before both
+// languages were written have only one; the other is null.
 export interface Reply {
-  quote: string;
-  response: string;
+  quote_zh: string | null;
+  quote_en: string | null;
+  response_zh: string | null;
+  response_en: string | null;
 }
 
 // The user id behind the caller's sign-in token, or null if it is not a
@@ -32,7 +36,7 @@ export async function signedInUserId(request: Request): Promise<string | null> {
 // The reply already saved for this check-in, if any.
 export async function savedReply(userId: string, checkInId: string): Promise<Reply | null> {
   const rows = await select(
-    `user_id=eq.${userId}&check_in_id=eq.${encodeURIComponent(checkInId)}&select=quote,response`,
+    `user_id=eq.${userId}&check_in_id=eq.${encodeURIComponent(checkInId)}&select=quote_zh,quote_en,response_zh,response_en`,
   );
   return rows[0] ?? null;
 }
@@ -44,22 +48,18 @@ export async function repliesInLastDay(userId: string): Promise<number> {
   return rows.length;
 }
 
-// The player's latest quotes, newest first, so the AI can avoid them.
+// The player's latest quotes in both languages, newest first, so the AI can
+// avoid them.
 export async function recentQuotes(userId: string, count: number): Promise<string[]> {
-  const rows = await select(`user_id=eq.${userId}&select=quote&order=created_at.desc&limit=${count}`);
-  return rows.map((row: { quote: string }) => row.quote);
+  const rows = await select(`user_id=eq.${userId}&select=quote_zh,quote_en&order=created_at.desc&limit=${count}`);
+  return rows.flatMap((row: { quote_zh: string | null; quote_en: string | null }) =>
+    [row.quote_zh, row.quote_en].filter((quote): quote is string => Boolean(quote)),
+  );
 }
 
 // Saves a new reply. If two requests for the same check-in race, the first
 // one wins and the second is ignored.
-export async function saveReply(row: {
-  user_id: string;
-  check_in_id: string;
-  quote: string;
-  response: string;
-  language: string;
-  model: string;
-}): Promise<void> {
+export async function saveReply(row: Reply & { user_id: string; check_in_id: string; model: string }): Promise<void> {
   const response = await fetch(`${URL}/rest/v1/check_in_replies?on_conflict=user_id,check_in_id`, {
     method: 'POST',
     headers: { ...HEADERS, Prefer: 'resolution=ignore-duplicates' },

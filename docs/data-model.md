@@ -73,13 +73,12 @@ The AI quote and response for each check-in (FR-3.3, FR-3.4). Only the `check-in
 | --- | --- | --- |
 | `user_id` | uuid | Supabase user ID |
 | `check_in_id` | text | The check-in's `client_id` |
-| `quote` | text | An original line by the AI, not attributed to anyone |
-| `response` | text | One or two sentences about the check-in |
-| `language` | text | `zh` or `en`, the language it was written in (FR-8.2) |
+| `quote_zh`, `quote_en` | text | An original line by the AI, not attributed to anyone, in Chinese and English (FR-8.2) |
+| `response_zh`, `response_en` | text | One or two sentences about the check-in, in Chinese and English |
 | `model` | text | The model that wrote it, such as `qwen-plus` |
 | `created_at` | timestamptz | When it was written |
 
-The primary key is `user_id` and `check_in_id`.
+The primary key is `user_id` and `check_in_id`. Replies written before both languages were made have only one language filled in; the app shows it in either language.
 
 ### quiz_rounds
 

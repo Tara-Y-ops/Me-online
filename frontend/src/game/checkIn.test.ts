@@ -43,8 +43,21 @@ describe('withId', () => {
   });
 });
 
+describe('withId, replies saved as plain text', () => {
+  it('keeps a plain-text quote and response for both languages', () => {
+    const old = withId({ ...saved, quote: '开口即是光。', response: '你点了新菜。' });
+    expect(old.quote).toEqual({ zh: '开口即是光。', en: '开口即是光。' });
+    expect(old.response).toEqual({ zh: '你点了新菜。', en: '你点了新菜。' });
+  });
+});
+
 describe('checkInsMissingReply', () => {
-  const on = (id: string, day: string, quote?: string): CheckIn => ({ ...saved, id, day, ...(quote && { quote }) });
+  const on = (id: string, day: string, quote?: string): CheckIn => ({
+    ...saved,
+    id,
+    day,
+    ...(quote && { quote: { zh: quote } }),
+  });
   const TODAY = '2026-12-14';
 
   it('lists check-ins of the last 7 game days that have no quote yet', () => {

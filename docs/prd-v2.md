@@ -81,7 +81,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 
 ### FR-12 AI-written quests (new)
 
-- **FR-12.1** AI writes new quests in the same form as the hand-written ones: an attribute and pole, a title, how to do it, when it counts as done, and the estimated minutes. Each quest is written in both Chinese and English, so the language switch works for it (FR-8.1).
+- **FR-12.1** AI writes new quests in the same form as the hand-written ones: an attribute and pole, a title, how to do it, when it counts as done, and the estimated minutes. Like all AI content, each quest is written in both Chinese and English (FR-8.2).
 - **FR-12.2** Each player has their own pool: the hand-written quests plus the AI quests written for them. The draw and swap rules in FR-2 apply to the whole pool, so a new quest is drawn like any other.
 - **FR-12.3** New quests are based on the player's check-ins: the quests they did, their reactions, and their notes. They are new activities, not rewordings of quests already in the pool. Each one is safe, legal, free or low cost, and can be done in one day.
 - **FR-12.4** Quests are written in the background, so the draw never waits for them. Every Monday at 4:00 a.m., the weekly job adds two new quests for each of the 10 poles. Until a player's first Monday, the pool is the hand-written quests only.
@@ -131,7 +131,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 ### FR-8 Language (changes FR-8)
 
 - **FR-8.1** The interface, quests, and quiz are available in Chinese and English. During onboarding, a button at the top of each screen switches the language. After onboarding, the player picks 中文 or English in Settings, opened from Profile.
-- **FR-8.2** AI content is written in the language saved in the player's profile when the content is created. AI quests are the exception: they are written in both languages (FR-12.1). Switching language does not redraw quests or recreate badges or chapters.
+- **FR-8.2** All AI content (check-in quotes and responses, chapters, badge names and descriptions, and AI quests) is written in both Chinese and English when it is created, and the app shows the player's current language. Switching language shows the other version at once; it does not redraw quests or recreate anything.
 
 ### FR-9 Data and sync (changes FR-9)
 
@@ -162,7 +162,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 | A new chapter is ready | Red dot on the Book tab and the entry; it clears after opening |
 | Complete a new quiz | Profile shows the new date and the retake page the new type; old chapters keep their stored result |
 | Switch between Profile pages | Header unchanged; Me shows the Big Five, Badges shows the wall |
-| Switch language after a badge is created | The badge keeps its original language; new content uses the new language |
+| Switch language after a check-in, badge, or chapter is created | Its AI text shows in the new language at once, with nothing recreated |
 | An offline check-in syncs after its week ended | Counted once in its original week; chapter created or "Synced later" added |
 | AI creation fails | No error shown; the badge or chapter shows "In progress" or "Writing" and is filled in after a retry |
 
