@@ -35,6 +35,10 @@ Write ${QUESTS_PER_POLE} new quests for each of the 10 poles listed in the user 
 Rules for every quest:
 - A concrete activity a student can do today, on or near campus, in 5 to 60 minutes.
 - Safe, legal, free or very cheap, with no risk to health, money, or other people's privacy.
+- Considerate of others: never take up shared space or seats, inconvenience people, record them, or do things to them in secret.
+- An ordinary, natural activity a student would actually want to try. No odd rituals, arbitrary counting rules, or step-by-step choreography.
+- The finish line depends only on the player, never on how someone else reacts.
+- Do not rely on remembering a specific past day or meal.
 - It fits its pole. Neither pole is better than the other.
 - It is a new activity: never a rewording of any title in "existing quests".
 - Use what the player's recent check-ins show: lean toward kinds of things they liked, and try other angles where they disliked something. Never mention the player, their reactions, or their notes in the quest itself.
