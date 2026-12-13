@@ -100,6 +100,27 @@ Quests written by AI for one player (FR-12), with the same fields as a hand-writ
 
 The primary key is `user_id` and `id`.
 
+### chapters
+
+One weekly chapter and its badge per player per finished week with at least 3 check-ins (FR-10, FR-6.1), written by the `write-chapter` Edge Function. All AI text is in Chinese and English (`_zh`, `_en`). Players read their own and may only set `read_at`.
+
+| Column | Type | What it holds |
+| --- | --- | --- |
+| `user_id` | uuid | Supabase user ID |
+| `week` | date | The Monday the chapter's week started on |
+| `check_in_count` | integer | Check-ins in that week when it was written |
+| `title_*`, `moment_*`, `link_*`, `ideas_*` | text | The four parts (FR-10.4) |
+| `moment_check_in_ids`, `link_check_in_ids` | text[] | The check-ins (`client_id`) the moment and link parts mention |
+| `quiz_snapshot` | jsonb | The quiz result current when the week ended: form, finish time, scores (FR-10.6) |
+| `badge_name_*`, `badge_description_*` | text | The badge's name and one-sentence description |
+| `badge_image_prompt` | text | The prompt for the badge image, kept for retries |
+| `badge_image_path` | text | The image in the private `badges` bucket (`<user_id>/<week>.png`), or null until made |
+| `model` | text | The text model that wrote it |
+| `read_at` | timestamptz | When the player first opened it; null shows the unread dot (FR-10.3) |
+| `created_at` | timestamptz | When it was written |
+
+The primary key is `user_id` and `week`, so a week never gets a second chapter. Badge images are in the Storage bucket `badges`, readable only by their player.
+
 ### quiz_rounds
 
 One row per quiz round (FR-1.2, FR-1.3). The app uploads every round on each sync, so an unfinished round's row is updated as the player answers. The latest row with `completed_at` is the current result. Rounds left unfinished stay for the research.
@@ -129,7 +150,7 @@ Signing up adds an email and password to the phone's anonymous user, so its rows
 
 ## Deleting a tester's data
 
-To delete a tester's data on request (NFR-4), find their user under Authentication > Users in the Supabase dashboard and delete it. Their `players` row, `check_ins`, `check_in_replies`, `quiz_rounds`, and `ai_quests` are deleted with it. To find the right user, ask the tester for their display name and look it up in `players`.
+To delete a tester's data on request (NFR-4), find their user under Authentication > Users in the Supabase dashboard and delete it. Their `players` row, `check_ins`, `check_in_replies`, `quiz_rounds`, `ai_quests`, and `chapters` are deleted with it. Their badge images are not: delete the folder named after their user ID in Storage > `badges` too. To find the right user, ask the tester for their display name and look it up in `players`.
 
 ## Data on the phone
 
