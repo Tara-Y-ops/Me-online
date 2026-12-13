@@ -2,7 +2,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { addQuests } from './game/quests';
 import { syncToServer } from './remote/sync';
+import { loadAiQuests } from './storage/aiQuests';
 import { loadLanguage } from './storage/language';
 import { getAnonymousId } from './storage/localStore';
 import { setLanguage } from './text';
@@ -10,6 +12,10 @@ import './styles/index.css';
 
 // Show the language the player picked last time (Chinese by default).
 setLanguage(loadLanguage());
+
+// Put this player's saved AI quests in the quest bank before anything draws
+// from it (PRD v2 FR-12.2).
+addQuests(loadAiQuests());
 
 // Give this device its anonymous ID on first open (PRD FR-9.2).
 getAnonymousId();

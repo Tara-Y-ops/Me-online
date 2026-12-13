@@ -1,5 +1,6 @@
-// The quest bank. The content lives in data/quests.json at the repo root,
-// so quests can be edited without touching code (PRD "Scope").
+// The quest bank: the hand-written quests in data/quests.json (so quests can
+// be edited without touching code), plus this player's AI-written quests
+// once they are added (PRD v2 FR-12.2). The draw and swap use them all.
 
 import questData from '../../../data/quests.json';
 import type { AttributeId, Pole } from './attributes';
@@ -22,10 +23,22 @@ export interface Quest {
 }
 
 // JSON imports are typed loosely (attribute is just a string), so the cast
-// is backed by the checks in quests.test.ts.
-export const QUESTS = questData as Quest[];
+// is backed by the checks in quests.test.ts. AI quests are pushed onto this
+// same list by addQuests.
+export const QUESTS = [...(questData as Quest[])];
 
 const QUESTS_BY_ID = new Map(QUESTS.map((quest) => [quest.id, quest]));
+
+// Adds the player's AI-written quests to the bank. Quests already in it are
+// skipped, so it is safe to call again with an updated list.
+export function addQuests(quests: Quest[]): void {
+  for (const quest of quests) {
+    if (!QUESTS_BY_ID.has(quest.id)) {
+      QUESTS.push(quest);
+      QUESTS_BY_ID.set(quest.id, quest);
+    }
+  }
+}
 
 // Looks up a quest by its ID, e.g. one saved in today's quest list.
 export function findQuest(id: string): Quest {
