@@ -15,6 +15,7 @@ It is built for undergraduates in mainland China who have mostly followed paths 
 - **Check-ins.** Liked, Okay, or Disliked, with an optional note of up to 200 characters. Check-ins never change scores; only the quiz does.
 - **Navigation.** Three tabs: Today, Book, and Profile.
 - **Profile look.** A cover and an avatar picked from presets, shown at the top of Profile.
+- **Book.** This week's progress toward the weekly chapter, and every finished week with a check-in: unlocked with 3 or more check-ins, or not unlocked.
 - **History.** Opened from the Book tab. Past check-ins, newest first, each with a read-only detail page.
 - **Settings.** Opened from the gear on Profile: quest style and focus attributes, sign-in and sync, and the language. During onboarding, a button at the top switches the language.
 - **Accounts.** Every phone starts as an anonymous player. Email sign-up keeps the data saved so far, and signing in on another phone restores it.

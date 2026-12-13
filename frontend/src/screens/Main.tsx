@@ -275,7 +275,13 @@ export function Main(props: MainProps) {
                 onViewHistory={() => setPage({ name: 'history' })}
               />
             )}
-            {tab === 'book' && <BookTab onOpenHistory={() => setPage({ name: 'history' })} />}
+            {tab === 'book' && (
+              <BookTab
+                checkIns={checkIns}
+                currentWeek={weekOf(gameDay())}
+                onOpenHistory={() => setPage({ name: 'history' })}
+              />
+            )}
             {tab === 'profile' && (
               <ProfileTab
                 profile={profile}

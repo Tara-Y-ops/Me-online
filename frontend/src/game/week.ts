@@ -27,3 +27,31 @@ export function checkInsInWeek(checkIns: CheckIn[], week: string): number {
 export function checkInsToUnlock(count: number): number {
   return Math.max(0, CHAPTER_UNLOCK_CHECK_INS - count);
 }
+
+// One finished week in the Book's contents (FR-10.1, FR-10.2):
+// - locked: 1 or 2 check-ins, so no chapter
+// - unlocked: 3 or more; its chapter is made from the next Monday
+export interface BookWeek {
+  week: string; // The Monday it starts on
+  count: number; // Check-ins in the week
+  status: 'locked' | 'unlocked';
+}
+
+// Every finished week with at least one check-in, newest first. The current
+// week is left out; the Book shows its progress separately.
+export function finishedWeeks(checkIns: CheckIn[], currentWeek: string): BookWeek[] {
+  const counts = new Map<string, number>();
+  for (const checkIn of checkIns) {
+    const week = weekOf(checkIn.day);
+    if (week < currentWeek) {
+      counts.set(week, (counts.get(week) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .sort(([a], [b]) => (a < b ? 1 : -1))
+    .map(([week, count]) => ({
+      week,
+      count,
+      status: count >= CHAPTER_UNLOCK_CHECK_INS ? 'unlocked' : 'locked',
+    }));
+}
