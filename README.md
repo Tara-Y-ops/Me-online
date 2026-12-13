@@ -28,6 +28,7 @@ It is built for undergraduates in mainland China who have mostly followed paths 
 | [PRD](docs/prd.md) | Goals, scope, and the functional and non-functional requirements |
 | [User flows](docs/user-flows.md) | First-time player, daily play, and reflection, with flow diagrams |
 | [Data model](docs/data-model.md) | Every table column and localStorage key, and who can see what |
+| [AI](docs/ai.md) | Which AI models the app uses, why, the cost, and how to set them up |
 | [Wireframes](docs/wireframes/sprint1) | One image per Sprint 1 screen |
 | [Wireframes (Sprint 2)](docs/wireframes/sprint2) | Sprint 2 screens that differ from Sprint 1 |
 
