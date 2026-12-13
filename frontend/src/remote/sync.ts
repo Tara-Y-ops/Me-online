@@ -24,6 +24,10 @@ import { ensureSignedIn, supabase } from './supabase';
 
 const SYNC_STATE_KEY = 'syncState';
 
+// Sent on window after a sync has downloaded chapters and AI quests, so open
+// pages can read them again instead of waiting for a tab change.
+export const SYNCED_EVENT = 'me-online:synced';
+
 // One upload at a time. A request during an upload runs once it finishes,
 // so data saved meanwhile is not missed.
 let running: Promise<void> | null = null;
@@ -117,5 +121,6 @@ async function uploadAll(): Promise<void> {
 
   await downloadAiQuests();
   await downloadChapters();
+  window.dispatchEvent(new Event(SYNCED_EVENT));
   await fillMissingReplies();
 }
