@@ -1,3 +1,5 @@
+import { useCollection } from '../remote/collection';
+import { v2 } from '../text/v2';
 // The app after onboarding: the three tabs (Today, Book, Profile) with the
 // bottom navigation bar, and the full-screen pages opened from them. Today's
 // quests and the check-ins live here so all these pages share them.
@@ -16,7 +18,7 @@ import { syncToServer } from '../remote/sync';
 import { loadCheckIns, submitCheckIn } from '../storage/checkIns';
 import { loadLook, saveLook } from '../storage/look';
 import { finishRound, resumeOrStartRound, saveRoundProgress, startNewRound } from '../storage/quizRounds';
-import { openToday, swapTodayQuest } from '../storage/todayQuests';
+import { loadSavedToday, openToday, swapTodayQuest } from '../storage/todayQuests';
 import { TEXT } from '../text';
 import { AuthScreen } from './account/AuthScreen';
 import { BookTab } from './book/BookTab';
@@ -71,11 +73,14 @@ interface MainProps {
 export function Main(props: MainProps) {
   const { profile, character, setup, onCharacterChange, onSetupChange, language, onChangeLanguage } = props;
   // The app opens on the Today board (docs/user-flows.md).
+  const collection = useCollection();
+  const [saveError, setSaveError] = useState(false);
   const [tab, setTab] = useState<Tab>('today');
   const [page, setPage] = useState<Page>(TABS);
   // Loads today's saved quests, or picks a new set on a new game day.
-  const [today, setToday] = useState(() => openToday(character, setup));
+  const [today, setToday] = useState(() => navigator.onLine ? openToday(character, setup) : loadSavedToday() ?? { day: '', quests: [], swapUsed: false, doneQuestIds: [] });
   const [checkIns, setCheckIns] = useState(loadCheckIns);
+  useEffect(() => { setCheckIns(loadCheckIns()); }, [collection.rewards]);
   // The signed-in email, or null for an anonymous player.
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
 
@@ -95,14 +100,15 @@ export function Main(props: MainProps) {
   // not submitted is not kept.
   useEffect(() => {
     function startNewDay() {
-      if (document.visibilityState === 'visible' && gameDay() !== today.day) {
+      if (document.visibilityState === 'visible' && navigator.onLine && gameDay() !== today.day) {
         setToday(openToday(character, setup));
         setPage(TABS);
         setTab('today');
       }
     }
     document.addEventListener('visibilitychange', startNewDay);
-    return () => document.removeEventListener('visibilitychange', startNewDay);
+    const timer = setInterval(startNewDay, 1000);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', startNewDay); };
   }, [today, character, setup]);
 
   function swap(index: number) {
@@ -111,10 +117,13 @@ export function Main(props: MainProps) {
 
   // Saves the check-in and shows the result card.
   function saveCheckIn(index: number, form: CheckInForm) {
-    const saved = submitCheckIn(today, today.quests[index].questId, form);
-    setToday(saved.today);
-    setCheckIns([...checkIns, saved.checkIn]);
-    setPage({ name: 'result', checkIn: saved.checkIn });
+    try {
+      setSaveError(false);
+      const saved = submitCheckIn(today, today.quests[index].questId, form);
+      setToday(saved.today);
+      setCheckIns(loadCheckIns());
+      setPage({ name: 'result', checkIn: saved.checkIn });
+    } catch { setSaveError(true); }
   }
 
   switch (page.name) {
@@ -135,6 +144,7 @@ export function Main(props: MainProps) {
       const item = today.quests[index];
       return (
         <CheckInScreen
+          error={saveError ? v2().retrySave : undefined}
           quest={findQuest(item.questId)}
           kind={item.kind}
           onBack={() => setPage(from === 'questDetail' ? { name: 'questDetail', index } : TABS)}
@@ -263,7 +273,7 @@ export function Main(props: MainProps) {
       return (
         <>
           <main className="screen">
-            {tab === 'today' && (
+            {tab === 'today' && (today.day !== gameDay() || today.quests.length === 0 ? <p role="status">{v2().unavailable}</p> : (
               <TodayTab
                 today={today}
                 onOpen={(index) => setPage({ name: 'questDetail', index })}
@@ -271,10 +281,12 @@ export function Main(props: MainProps) {
                 onSwap={swap}
                 onViewHistory={() => setPage({ name: 'history' })}
               />
-            )}
-            {tab === 'book' && <BookTab onOpenHistory={() => setPage({ name: 'history' })} />}
+            ))}
+            {tab === 'book' && <BookTab collection={collection} checkIns={checkIns} onReference={c => setPage({ name: 'historyDetail', index: checkIns.indexOf(c) })} onOpenHistory={() => setPage({ name: 'history' })} />}
             {tab === 'profile' && (
               <ProfileTab
+                collection={collection}
+                checkIns={checkIns}
                 profile={profile}
                 character={character}
                 checkInCount={checkIns.length}
@@ -285,7 +297,7 @@ export function Main(props: MainProps) {
               />
             )}
           </main>
-          <BottomNav current={tab} onChange={setTab} />
+          <BottomNav unread={collection.chapters.some(c => c.status === 'ready' && !c.readAt)} current={tab} onChange={setTab} />
         </>
       );
   }

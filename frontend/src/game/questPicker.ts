@@ -16,7 +16,7 @@
 
 import type { AttributeId, Side } from './attributes';
 import { addDays } from './chinaTime';
-import { findQuest, QUESTS, type Quest } from './quests';
+import { findQuest, allQuests, type Quest } from './quests';
 import type { QuestStyle } from './types';
 
 export const QUESTS_PER_DAY = 3;
@@ -123,13 +123,13 @@ function poolsFor(kind: QuestKind, context: PickContext): Quest[][] {
   const isFocus = (q: Quest) => focusAttributes.includes(q.attribute);
 
   if (kind === 'home') {
-    return [QUESTS.filter((q) => isNeutral(q) || q.pole === sides[q.attribute])];
+    return [allQuests().filter((q) => isNeutral(q) || q.pole === sides[q.attribute])];
   }
   return [
     // Focus attributes: the opposite pole, or either pole if neutral.
-    QUESTS.filter((q) => isFocus(q) && (isNeutral(q) || isOpposite(q))),
+    allQuests().filter((q) => isFocus(q) && (isNeutral(q) || isOpposite(q))),
     // Fallback: the opposite pole of the other attributes.
-    QUESTS.filter((q) => !isFocus(q) && isOpposite(q)),
+    allQuests().filter((q) => !isFocus(q) && isOpposite(q)),
   ];
 }
 

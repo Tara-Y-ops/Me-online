@@ -41,6 +41,7 @@ export interface PlayerData {
 // only read when restoring (see SavedPlayerRow). Quiz rounds have their own
 // table.
 export interface PlayerRow {
+  shown_quests?: ShownQuest[];
   user_id: string;
   anonymous_id: string;
   name: string;
@@ -233,6 +234,7 @@ export function restoredData(
     checkIns,
     today: savedToday?.day === currentDay ? savedToday : null,
     shownQuests: [
+      ...(player.shown_quests ?? []),
       ...checkIns.map((checkIn) => ({ questId: checkIn.questId, day: checkIn.day })),
       ...(savedToday?.quests.map((quest) => ({ questId: quest.questId, day: savedToday.day })) ?? []),
     ],

@@ -20,6 +20,10 @@ It is built for undergraduates in mainland China who have mostly followed paths 
 - **Accounts.** Every phone starts as an anonymous player. Email sign-up keeps the data saved so far, and signing in on another phone restores it.
 - **Cloud backup.** Data is saved on the phone first and uploaded to Supabase. Failed uploads retry quietly.
 
+## V2 implementation
+
+The V2 collection and background-generation implementation is described in [the deployment handoff](docs/v2-implementation.md). Production requires the new migrations, Edge secrets and worker scheduling; the UI design is under review in MagicPath.
+
 ## Documentation
 
 | Document | What it covers |

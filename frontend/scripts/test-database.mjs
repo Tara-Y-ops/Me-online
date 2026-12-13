@@ -1,0 +1,54 @@
+import { PGlite } from '@electric-sql/pglite';
+import { readFile, readdir } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const db = new PGlite();
+await db.exec(`
+create role authenticated;
+create role service_role bypassrls;
+create schema auth;
+create table auth.users(id uuid primary key);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+grant usage on schema auth to authenticated;
+create schema storage;
+create table storage.buckets(id text primary key,name text,public boolean);
+create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);
+alter table storage.objects enable row level security;
+create function storage.foldername(text) returns text[] language sql as $$ select string_to_array($1,'/') $$;
+`);
+const migrations = new URL('../../backend/supabase/migrations/', import.meta.url);
+for (const file of (await readdir(migrations)).filter(f=>f.endsWith('.sql')).sort()) {
+  await db.exec(await readFile(new URL(file,migrations),'utf8'));
+}
+const owner = '11111111-1111-4111-8111-111111111111';
+const other = '22222222-2222-4222-8222-222222222222';
+await db.query(`insert into auth.users values($1),($2)`,[owner,other]);
+for (const user of [owner,other]) await db.query(`insert into players(user_id,anonymous_id,name,consented_at,scores,created_at) values($1::uuid,$1::text,'Test',now(),'{}',now()-interval '14 days')`,[user]);
+const insert = (quest,day,at) => db.query(`insert into check_ins(user_id,quest_id,day,created_at,kind,reaction,note,attribute) values($1,$2,$3,$4,'home','liked','','curiosity')`,[owner,quest,day,at]);
+await insert('cur-01','2026-11-30','2026-11-30T12:00:00Z');
+await insert('cur-02','2026-11-30','2026-11-30T13:00:00Z');
+assert.equal((await db.query(`select * from rewards`)).rows.length,2);
+await db.query(`select enqueue_weekly_content()`);
+assert.equal((await db.query(`select * from chapters`)).rows.length,0);
+await insert('cur-03','2026-11-30','2026-11-30T14:00:00Z');
+await db.query(`select enqueue_weekly_content()`);
+await db.query(`select enqueue_weekly_content()`);
+assert.equal((await db.query(`select * from chapters`)).rows.length,1);
+assert.equal((await db.query(`select * from generation_jobs where kind='chapter'`)).rows.length,1);
+assert.equal((await db.query(`select * from generation_jobs where kind='quests' and user_id=$1`,[owner])).rows.length,10);
+await assert.rejects(insert('cur-01','2026-11-30','2026-11-30T15:00:00Z'),/duplicate key/);
+const first = (await db.query(`select * from claim_generation_job($1)`,[owner])).rows[0];
+const second = (await db.query(`select * from claim_generation_job($1)`,[owner])).rows[0];
+assert.notEqual(first.id,second.id);
+assert.equal(first.kind,'reward_text');
+await db.query(`update generation_jobs set lease_until=now()-interval '1 second' where id=$1`,[first.id]);
+const reclaimed = (await db.query(`select * from claim_generation_job($1)`,[owner])).rows[0];
+assert.equal(reclaimed.id,first.id);
+assert.notEqual(reclaimed.lease_token,first.lease_token);
+await db.exec(`set role authenticated; set request.jwt.claim.sub='${other}';`);
+assert.equal((await db.query(`select * from rewards`)).rows.length,0);
+await assert.rejects(db.query(`select * from generation_jobs`),/permission denied/);
+await assert.rejects(db.query(`select enqueue_weekly_content()`),/permission denied/);
+await db.exec('reset role');
+await db.close();
+console.log('Database checks passed: migrations, daily uniqueness, rewards, chapter threshold, repeated schedules, leases, and RLS.');

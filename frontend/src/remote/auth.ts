@@ -1,3 +1,5 @@
+import { saveCollection } from './collection';
+import { emptyCollection } from '../game/rewards';
 // Email accounts (PRD FR-9.1). Signing up upgrades this device's anonymous
 // Supabase user to an email account, so the user ID and everything already
 // uploaded stay the same. Signing in replaces the device's data with the
@@ -77,15 +79,16 @@ export async function signIn(email: string, password: string): Promise<SignInRes
       return { error: '' };
     }
 
-    if (player.data) {
-      writeDeviceData(restoredData(player.data, checkIns.data ?? [], quizRounds.data ?? [], gameDay()), userId);
-    }
+    const collectionResult = player.data ? await client.functions.invoke('v2', { body: { action: 'collection' } }) : null;
+    if (player.data && collectionResult?.error) return { error: 'collection_restore_failed' };
     // Switches the app to the account. The old anonymous user is left behind.
     const { error: sessionError } = await supabase.auth.setSession(data.session);
     if (sessionError) {
       return { error: sessionError.code ?? '' };
     }
     if (player.data) {
+      writeDeviceData(restoredData(player.data, checkIns.data ?? [], quizRounds.data ?? [], gameDay()), userId);
+      saveCollection(collectionResult?.data ?? emptyCollection());
       window.location.reload();
       return { restored: true };
     }

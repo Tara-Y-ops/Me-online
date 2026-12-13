@@ -1,3 +1,4 @@
+import { gameDay } from '../game/chinaTime';
 // Saves check-ins on the device. Saving one check-in updates two things
 // together: the check-in list and today's done list. Scores never change
 // (FR-1.4). The note rule is in game/checkIn.ts.
@@ -28,6 +29,9 @@ export function submitCheckIn(
   form: CheckInForm,
   now = new Date(),
 ): { today: TodayState; checkIn: CheckIn } {
+  if (today.day !== gameDay(now)) throw new Error('Quest expired');
+  const existing = loadCheckIns().find(c => c.day === today.day && c.questId === questId);
+  if (existing) return { today: completeTodayQuest(today, questId), checkIn: existing };
   const quest = findQuest(questId);
   const daily = today.quests.find((item) => item.questId === questId);
   if (!daily || today.doneQuestIds.includes(questId)) {
@@ -43,7 +47,7 @@ export function submitCheckIn(
     note: cleanNote(form.note),
     attribute: quest.attribute,
   };
-  saveJson(CHECK_INS_KEY, [...loadCheckIns(), checkIn]);
+  if (!saveJson(CHECK_INS_KEY, [...loadCheckIns(), checkIn])) throw new Error('Could not save check-in');
   const nextToday = completeTodayQuest(today, questId);
 
   return { today: nextToday, checkIn };

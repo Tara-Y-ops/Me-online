@@ -1,3 +1,8 @@
+import { useState } from 'react';
+import { BadgeArt } from '../../components/CollectionUI';
+import type { Collection, Reward } from '../../game/rewards';
+import { updateShowcase } from '../../remote/collection';
+import { v2 } from '../../text/v2';
 // The top of the Profile tab, the same on both pages (PRD v2 FR-5.1): the
 // cover and avatar the player picked, the settings gear and "编辑形象" on the
 // cover, the name, the check-in count, and the three showcase slots.
@@ -12,6 +17,9 @@ import { TEXT } from '../../text';
 const SHOWCASE_SLOTS = 3;
 
 interface ProfileHeaderProps {
+  collection: Collection;
+  rewards: Reward[];
+  onBadge: (reward: Reward) => void;
   name: string;
   checkInCount: number;
   look: Look;
@@ -19,7 +27,16 @@ interface ProfileHeaderProps {
   onOpenSettings: () => void;
 }
 
-export function ProfileHeader({ name, checkInCount, look, onEditLook, onOpenSettings }: ProfileHeaderProps) {
+export function ProfileHeader({ name, checkInCount, look, onEditLook, onOpenSettings, collection, rewards, onBadge }: ProfileHeaderProps) {
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function change(index: number, move: boolean) {
+    const slots = [...collection.showcase];
+    if (move && index > 0) [slots[index - 1], slots[index]] = [slots[index], slots[index - 1]];
+    else slots[index] = null;
+    setBusy(true); setError(false);
+    try { await updateShowcase(slots); } catch { setError(true); } finally { setBusy(false); }
+  }
   const Avatar = AVATAR_ICONS[look.avatar];
 
   return (
@@ -44,14 +61,16 @@ export function ProfileHeader({ name, checkInCount, look, onEditLook, onOpenSett
         </div>
       </div>
 
+      {error && <p role="alert">{v2().retrySave}</p>}
       <h2 className="profile-label">{TEXT.profile.showcase}</h2>
       <div className="showcase">
-        {Array.from({ length: SHOWCASE_SLOTS }, (_, i) => (
-          <div key={i} className="showcase-slot">
-            <Plus size={20} aria-hidden="true" />
-            <span>{TEXT.profile.emptySlot}</span>
-          </div>
-        ))}
+        {Array.from({ length: SHOWCASE_SLOTS }, (_, i) => {
+          const badge = rewards.find(r => r.id === collection.showcase[i]);
+          return <div key={i} className="showcase-item">{badge ? <>
+            <button className="showcase-badge" type="button" onClick={() => onBadge(badge)} aria-label={badge.name || v2().creating}><BadgeArt reward={badge}/></button>
+            <div className="showcase-actions"><button type="button" disabled={busy} onClick={() => void change(i, false)}>{v2().remove}</button>{i > 0 && <button type="button" disabled={busy} onClick={() => void change(i, true)}>{v2().previous}</button>}</div>
+          </> : <div className="showcase-slot"><Plus size={20} aria-hidden="true"/><span>{TEXT.profile.emptySlot}</span></div>}</div>;
+        })}
       </div>
     </div>
   );

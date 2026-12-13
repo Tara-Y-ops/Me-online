@@ -1,0 +1,9 @@
+project_id = "me-online"
+
+[functions.v2]
+# Auth is verified with auth.getUser inside the function (also supports
+# current publishable keys, not just the legacy gateway JWT format).
+verify_jwt = false
+
+[functions.v2-worker]
+verify_jwt = false

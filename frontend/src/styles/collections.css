@@ -1,0 +1,64 @@
+/* Functional layouts only. Palette and illustration decisions are being
+   reviewed in the MagicPath workshop; inherit the existing application tokens. */
+:root { --space-sm: .5rem; --space-md: 1rem; --space-lg: 1.5rem; --motion-fast: 150ms; --motion-page: 280ms; }
+button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+button, summary { touch-action: manipulation; }
+.badge-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 20px 0; }
+.badge-tile { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 14px; padding: 12px; cursor: pointer; text-align: left; min-width: 0; }
+.badge-art { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 12px; overflow: hidden; background: var(--color-background); position: relative; }
+.badge-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.badge-pending { border: 1px dashed var(--color-border); }
+.badge-status, .badge-date { font-size: .875rem; color: var(--color-muted); }
+.badge-name { display: block; font-size: 1rem; margin-top: 12px; overflow-wrap: anywhere; }
+.badge-date { display: block; margin-top: 6px; }
+.badge-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.badge-filters label { display: flex; flex-direction: column; gap: 8px; font-size: .875rem; }
+.badge-filters select { min-height: 44px; font: inherit; width: 100%; background: white; color: inherit; padding: 8px; border: 1px solid var(--color-border); border-radius: 10px; }
+.collection-dialog { width: min(440px,calc(100vw - 32px)); max-height: 85dvh; padding: 20px; border: 1px solid var(--color-border); border-radius: 20px; color: var(--color-text); overflow: auto; }
+.collection-dialog::backdrop { background: rgb(0 0 0 / .35); }
+.dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.dialog-heading h2 { font-size: 1.125rem; margin: 0; }
+.dialog-heading button { min-height: 44px; min-width: 44px; }
+.badge-detail-art, .reward-art { max-width: 200px; margin: 24px auto; }
+.experience-note { padding: 16px; border-radius: 12px; background: var(--color-background); font-size: .875rem; line-height: 1.7; margin: 20px 0; }
+.experience-note blockquote { margin: 12px 0 0; padding-left: 12px; border-left: 2px solid var(--color-border); }
+.ai-response { line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.slot-picker { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 16px 0 0; border: 0; padding: 0; }
+.slot-picker legend { margin-bottom: 12px; }
+.slot-picker button { padding: 12px 4px; }
+.showcase-badge { border: 0; background: none; padding: 0; width: 100%; cursor: pointer; }
+.showcase-actions { display: flex; flex-wrap: wrap; justify-content: center; }
+.showcase-actions button { font-size: .875rem; border: 0; background: none; min-height: 44px; text-decoration: underline; cursor: pointer; }
+.week-progress { border: 1px solid var(--color-border); background: var(--color-background); border-radius: 14px; padding: 16px; margin: 24px 0; text-align: left; }
+.section-line { display: flex; justify-content: space-between; gap: 12px; font-size: .875rem; }
+.section-line span { display: flex; align-items: center; gap: 6px; }
+.week-progress progress { display: block; width: 100%; height: 6px; appearance: none; margin-top: 14px; border: none; border-radius: 6px; overflow: hidden; background: var(--color-border); }
+.week-progress progress::-webkit-progress-bar { background: var(--color-border); }
+.week-progress progress::-webkit-progress-value { background: var(--color-primary); }
+.week-progress progress::-moz-progress-bar { background: var(--color-primary); }
+.week-progress p { font-size: .875rem; line-height: 1.6; margin: 12px 0 0; }
+.reward-card { max-height: 95dvh; overflow-y: auto; }
+.empty-state { padding: 40px 16px; text-align: center; line-height: 1.7; color: var(--color-muted); }
+.chapter-list { display: grid; gap: 16px; margin-bottom: 24px; }
+.chapter-entry { border: 1px solid var(--color-border); border-left: 4px solid var(--color-primary); border-radius: 12px; overflow: hidden; }
+.chapter-cover { display: flex; align-items: center; gap: 14px; padding: 20px 16px; width: 100%; background: var(--color-surface); border: 0; text-align: left; cursor: pointer; }
+.chapter-cover > span { display: grid; gap: 8px; }
+.chapter-cover time, .chapter-kicker { font-size: .875rem; color: var(--color-muted); }
+.chapter-cover strong { font-size: 1.125rem; overflow-wrap: anywhere; }
+.chapter-locked { border-left-color: var(--color-border); }
+.chapter-cover:disabled { cursor: default; opacity: 1; }
+.unread-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ae4646; margin-left: 6px; flex-shrink: 0; }
+.chapter-reader { padding: 0 20px 20px; border-top: 1px solid var(--color-border); }
+.chapter-page { min-height: 180px; padding: 24px 0; animation: page-enter var(--motion-page) ease-out; }
+.chapter-page h3 { font-size: 1.375rem; line-height: 1.5; }
+.chapter-page p { font-size: 1rem; line-height: 1.9; white-space: pre-wrap; }
+.chapter-controls { display: flex; gap: 12px; }
+.chapter-controls button { flex: 1; width: auto; }
+.read-all { min-height: 44px; margin: 12px auto; }
+.chapter-reader details { padding: 16px 0; border-top: 1px dashed var(--color-border); }
+.chapter-reader summary { cursor: pointer; font-size: .875rem; min-height: 24px; }
+.experience-link { display: block; width: 100%; text-align: left; min-height: 44px; font: inherit; font-size: .875rem; line-height: 1.6; padding: 12px 0; background: none; border: 0; border-bottom: 1px solid var(--color-border); cursor: pointer; }
+.badge-ready.badge-reveal { animation: badge-appear 600ms ease-out; }
+@keyframes badge-appear { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+@keyframes page-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media(prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

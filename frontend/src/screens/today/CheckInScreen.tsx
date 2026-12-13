@@ -12,13 +12,14 @@ import type { CheckInForm } from '../../game/types';
 import { localize, TEXT } from '../../text';
 
 interface CheckInScreenProps {
+  error?: string;
   quest: Quest;
   kind: QuestKind;
   onBack: () => void;
   onSave: (form: CheckInForm) => void;
 }
 
-export function CheckInScreen({ quest, kind, onBack, onSave }: CheckInScreenProps) {
+export function CheckInScreen({ quest, kind, onBack, onSave, error }: CheckInScreenProps) {
   const [reaction, setReaction] = useState<Reaction | null>(null);
   const [note, setNote] = useState('');
 
@@ -66,6 +67,7 @@ export function CheckInScreen({ quest, kind, onBack, onSave }: CheckInScreenProp
       </div>
 
       <div className="page-footer">
+        {error && <p role="alert">{error}</p>}
         <button
           type="button"
           className="button-primary"

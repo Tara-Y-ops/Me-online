@@ -107,3 +107,8 @@ These localStorage keys all start with `me-online:`.
 | `syncState` | The Supabase user the uploads belong to, and how many check-ins have been uploaded |
 
 Supabase also keeps the anonymous session in localStorage under its own key.
+
+
+## V2 generated content
+
+See [V2 implementation and deployment](v2-implementation.md) for the new rewards, chapters, personal_quests, showcases and generation_jobs tables, ownership rules and migration order. `players.shown_quests` now persists the full dated draw history (including swapped-out tasks) so the seven-day window survives account restore.
