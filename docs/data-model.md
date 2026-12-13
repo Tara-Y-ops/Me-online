@@ -112,6 +112,7 @@ One weekly chapter and its badge per player per finished week with at least 3 ch
 | `check_in_count` | integer | Check-ins in that week when it was written |
 | `title_*`, `moment_*`, `link_*`, `ideas_*` | text | The four parts (FR-10.4) |
 | `moment_check_in_ids`, `link_check_in_ids` | text[] | The check-ins (`client_id`) the moment and link parts mention |
+| `check_in_ids` | text[] | Every check-in the chapter was written from; that week's check-ins not in here synced later (FR-9.3). Null for the first chapters |
 | `quiz_snapshot` | jsonb | The quiz result current when the week ended: form, finish time, scores (FR-10.6) |
 | `badge_name_*`, `badge_description_*` | text | The badge's name and one-sentence description |
 | `badge_image_prompt` | text | The prompt for the badge image, kept for retries |
@@ -172,6 +173,7 @@ These localStorage keys all start with `me-online:`.
 | `aiQuests` | This player's AI-written quests, downloaded from `ai_quests` on each sync and added to the quest bank when the app opens |
 | `chapters` | The player's weekly chapters and badges, newest first, downloaded on each sync; a chapter opened on this device keeps its read time until the server has it |
 | `showcase` | The three showcase slots, each a chapter's week or null |
+| `collapsedChapters` | Weeks whose chapter the player collapsed to its title (FR-10.7) |
 | `checkIns` | Every check-in, oldest first |
 | `language` | `zh` or `en`, the interface language |
 | `syncState` | The Supabase user the uploads belong to, and how many check-ins have been uploaded |

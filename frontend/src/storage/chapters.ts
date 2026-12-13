@@ -23,3 +23,18 @@ export function markReadOnDevice(week: string, now = new Date()): Chapter[] {
   saveChapters(chapters);
   return chapters;
 }
+
+const COLLAPSED_KEY = 'collapsedChapters';
+
+// Weeks whose chapter the player collapsed to its title (FR-10.7). Only the
+// view changes; the chapter and its check-ins stay.
+export function loadCollapsed(): string[] {
+  return loadJson<string[]>(COLLAPSED_KEY) ?? [];
+}
+
+export function setCollapsed(week: string, collapsed: boolean): string[] {
+  const weeks = loadCollapsed().filter((w) => w !== week);
+  const next = collapsed ? [...weeks, week] : weeks;
+  saveJson(COLLAPSED_KEY, next);
+  return next;
+}
