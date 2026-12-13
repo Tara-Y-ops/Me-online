@@ -32,7 +32,7 @@ The bottom navigation is **Today / Book / Profile**.
 |---|---|
 | Today | The day's three quest cards. Quest detail → check-in → response and badge reveal. |
 | Book | This week's check-in progress, weekly chapters listed by week, and the entry to History. |
-| Profile | A shared header with background, avatar, name, and a showcase of three badge slots. Below it are two pages, switched by tabs: **Me** (default; Big Five, quiz type and date, retake) and **Badges** (the badge wall). Quest style, focus attributes, account, and language settings open from Profile. |
+| Profile | A shared header with background, avatar, name, and a showcase of three badge slots. Below it are two pages, switched by tabs: **Me** (default; Big Five, the date of the current result, retake) and **Badges** (the badge wall). Quest style, focus attributes, account, and language settings open from Profile. |
 
 ## Time and Count Rules
 
@@ -56,7 +56,7 @@ Example: Monday Nov 30, 4:00 a.m. to Monday Dec 7, 4:00 a.m. is one week. A chec
 
 - **FR-1.1** First-time onboarding stays as in V1: display name, consent, the 15-item BFI-2-XS (Soto & John, 2017b) in Chinese (Zhang et al., 2022) or English, the result, the self-check, quest style, and focus attributes.
 - **FR-1.2** The player can retake the quiz from Profile at any time, choosing the 15-item BFI-2-XS or the 60-item BFI-2 (Soto & John, 2017a). Each retake is a new round that asks all of its items and does not reuse earlier answers. An unfinished round can be resumed and does not replace the current result.
-- **FR-1.3** The latest completed round is the current result. It stores the date, quiz type, and five scores, and Profile shows the quiz type and date.
+- **FR-1.3** The latest completed round is the current result. It stores the date, quiz type, and five scores. Profile shows the date it was completed, and the retake page shows its quiz type and date.
 - **FR-1.4** Scoring stays as in V1: answers are scored with the BFI-2 key and turned into five attributes from 0 to 100 (Cohen et al., 1999). A score of exactly 50 is neutral. Check-ins, badges, and chapters never change scores. V1 score changes from check-ins, the weekly limit, side switches, and adding check-in changes back after the 60-item quiz are removed (V1 FR-1.6, FR-4).
 - **FR-1.5** A stretch quest is one on the opposite pole of the current result, so stretch only changes after a new quiz. For a neutral attribute, both poles count as home quests, and if it is a focus attribute, either pole can be a stretch quest.
 
@@ -159,7 +159,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 | A finished week with 1 or 2 check-ins | No chapter; the week shows "Not unlocked" |
 | Three check-ins on one day and none on other days | The week unlocks a chapter |
 | A new chapter is ready | Red dot on the Book tab and the entry; it clears after opening |
-| Complete a new quiz | Profile shows the new type and date; old chapters keep their stored result |
+| Complete a new quiz | Profile shows the new date and the retake page the new type; old chapters keep their stored result |
 | Switch between Profile pages | Header unchanged; Me shows the Big Five, Badges shows the wall |
 | Switch language after a badge is created | The badge keeps its original language; new content uses the new language |
 | An offline check-in syncs after its week ended | Counted once in its original week; chapter created or "Synced later" added |

@@ -1,8 +1,8 @@
-// The "Me" page of the Profile tab (PRD v2 FR-1.3): the current quiz result
-// (form, date, and the five attribute bars). "重新测验" next to the result
-// opens the retake page (FR-1.2).
+// The "Me" page of the Profile tab (PRD v2 FR-1.3): when the current quiz
+// result was finished, its five attribute bars, a note, and a button to the
+// retake page (FR-1.2). The quiz form is shown on the retake page.
 
-import { ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { AttributeBar } from '../../components/AttributeBar';
 import { ATTRIBUTE_IDS } from '../../game/attributes';
 import { gameDay } from '../../game/chinaTime';
@@ -22,13 +22,7 @@ export function MePage({ character, onRetake }: MePageProps) {
 
   return (
     <>
-      <div className="quiz-result-row">
-        {result && <span className="hint">{resultLabel(result.form, result.completedAt!)}</span>}
-        <button type="button" className="text-link" onClick={onRetake}>
-          {TEXT.characterTab.retake}
-          <ChevronRight size={16} aria-hidden="true" />
-        </button>
-      </div>
+      {result && <p className="hint">{TEXT.characterTab.completedOn(resultDate(result.completedAt!))}</p>}
       <div className="attribute-list">
         {ATTRIBUTE_IDS.map((attribute) => (
           <AttributeBar
@@ -40,12 +34,21 @@ export function MePage({ character, onRetake }: MePageProps) {
         ))}
       </div>
       <p className="hint">{TEXT.characterTab.percentNote}</p>
+      <button type="button" className="button-quiet" onClick={onRetake}>
+        {TEXT.characterTab.retake}
+        <ArrowRight size={16} aria-hidden="true" />
+      </button>
     </>
   );
 }
 
-// e.g. "15 题简版 · 11月2日". The date is the game day the round was finished.
-export function resultLabel(form: QuizForm, completedAt: string): string {
+// e.g. "11月2日": the game day the round was finished.
+function resultDate(completedAt: string): string {
   const [, month, day] = gameDay(new Date(completedAt)).split('-').map(Number);
-  return TEXT.characterTab.quizResult(TEXT.quizForms[form], TEXT.history.date(month, day));
+  return TEXT.history.date(month, day);
+}
+
+// e.g. "15 题简版 · 11月2日", for the retake page.
+export function resultLabel(form: QuizForm, completedAt: string): string {
+  return TEXT.characterTab.quizResult(TEXT.quizForms[form], resultDate(completedAt));
 }

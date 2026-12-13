@@ -256,7 +256,8 @@ export const ZH = {
     checkInCount: (count: number) => `累计打卡 ${count} 次`,
     // e.g. "15 题简版 · 11月2日": the current result's quiz form and date
     quizResult: (form: string, date: string) => `${form} · ${date}`,
-    percentNote: '百分比表示更偏向哪一边，两边没有好坏',
+    completedOn: (date: string) => `最近完成于 ${date}`,
+    percentNote: '两边没有好坏，结果只在重新测验后更新。',
     retake: '重新测验',
   },
 

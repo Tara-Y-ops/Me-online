@@ -236,7 +236,8 @@ export const EN: Text = {
   characterTab: {
     checkInCount: (n) => `${count(n, 'check-in')} so far`,
     quizResult: (form, date) => `${form} · ${date}`,
-    percentNote: 'The percentage shows which side you lean toward. Neither side is better.',
+    completedOn: (date) => `Last completed ${date}`,
+    percentNote: 'Neither side is better. Results change only after a new quiz.',
     retake: 'Retake',
   },
 
