@@ -39,8 +39,9 @@ export interface PlayerSetup {
   completedAt: string; // ISO time
 }
 
-// One saved check-in. Used by the result card, History, and Preference Map.
+// One saved check-in. Used by the result card and History.
 export interface CheckIn {
+  id: string; // Made on the phone when saved; later AI content links to it (FR-3.2)
   questId: string;
   kind: QuestKind;
   day: string; // Game day of the check-in

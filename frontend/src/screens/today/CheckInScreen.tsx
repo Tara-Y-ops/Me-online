@@ -21,6 +21,8 @@ interface CheckInScreenProps {
 export function CheckInScreen({ quest, kind, onBack, onSave }: CheckInScreenProps) {
   const [reaction, setReaction] = useState<Reaction | null>(null);
   const [note, setNote] = useState('');
+  // Turns off the save button after the first tap (FR-3.2).
+  const [saving, setSaving] = useState(false);
 
   return (
     <div className="page">
@@ -69,8 +71,13 @@ export function CheckInScreen({ quest, kind, onBack, onSave }: CheckInScreenProp
         <button
           type="button"
           className="button-primary"
-          disabled={!reaction}
-          onClick={() => reaction && onSave({ reaction, note })}
+          disabled={!reaction || saving}
+          onClick={() => {
+            if (reaction) {
+              setSaving(true);
+              onSave({ reaction, note });
+            }
+          }}
         >
           {TEXT.checkIn.save}
         </button>

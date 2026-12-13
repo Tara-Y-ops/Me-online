@@ -16,6 +16,7 @@ const NOW = new Date('2026-11-08T02:00:00Z');
 
 function checkIn(questId: string): CheckIn {
   return {
+    id: `id-${questId}`,
     questId,
     kind: 'stretch',
     day: '2026-11-07',
@@ -90,6 +91,7 @@ describe('checkInRow', () => {
   it('maps every field to its column', () => {
     expect(checkInRow('user-1', checkIn('soc-01'))).toEqual({
       user_id: 'user-1',
+      client_id: 'id-soc-01',
       quest_id: 'soc-01',
       created_at: '2026-11-07T10:00:00.000Z',
       kind: 'stretch',
@@ -246,6 +248,16 @@ describe('restoredData', () => {
 
     const finished = restoredData({ ...player, full_test_at: '2026-11-03T00:00:00.000Z' }, [], [], DAY);
     expect(finished.character?.fullTestAt).toBe('2026-11-03T00:00:00.000Z');
+  });
+
+  it('keeps check-in ids, and gives Sprint 1 rows without one their fixed id', () => {
+    const data = restoredData(
+      player,
+      [row('cur-01', '2026-11-05T10:00:00+00:00'), { ...row('soc-01', '2026-11-03T10:00:00+00:00'), client_id: null }],
+      [],
+      DAY,
+    );
+    expect(data.checkIns.map((c) => c.id)).toEqual(['sprint1-soc-01-2026-11-03T10:00:00.000Z', 'id-cur-01']);
   });
 
   it('restores quiz rounds oldest first, in the saved time format', () => {
