@@ -106,6 +106,14 @@ export function Main(props: MainProps) {
     return () => document.removeEventListener('visibilitychange', startNewDay);
   }, [today, character, setup]);
 
+  // History reads the check-ins again when it opens, so AI replies filled in
+  // by the background sync since then show up (FR-11.1).
+  useEffect(() => {
+    if (page.name === 'history') {
+      setCheckIns(loadCheckIns());
+    }
+  }, [page.name]);
+
   function swap(index: number) {
     setToday(swapTodayQuest(today, index, character, setup));
   }

@@ -100,7 +100,7 @@ The primary key is `user_id` and `started_at`. A Sprint 1 player's quiz and full
 
 ## Accounts
 
-Signing up adds an email and password to the phone's anonymous user, so its rows stay the same. Signing in on another phone downloads the `players` row, `check_ins`, and `quiz_rounds` and writes them to that phone (FR-9.1). An unfinished round can be continued there. If it is still the same game day, the phone keeps that day's quests; otherwise it picks a new set. The phone keeps its own language, since the player picked it on the welcome screen just before signing in; the account's saved language is only for the research.
+Signing up adds an email and password to the phone's anonymous user, so its rows stay the same. Signing in on another phone downloads the `players` row, `check_ins` with their `check_in_replies`, and `quiz_rounds`, and writes them to that phone (FR-9.1). An unfinished round can be continued there. If it is still the same game day, the phone keeps that day's quests; otherwise it picks a new set. The phone keeps its own language, since the player picked it on the welcome screen just before signing in; the account's saved language is only for the research.
 
 ## Who can see what
 

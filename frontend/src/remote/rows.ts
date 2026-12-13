@@ -128,6 +128,14 @@ export function quizRoundRow(userId: string, round: QuizRound, now: Date): QuizR
   };
 }
 
+// The AI quote and response saved on the server for one check-in. Only the
+// columns the app needs are downloaded.
+export interface CheckInReplyRow {
+  check_in_id: string;
+  quote: string;
+  response: string;
+}
+
 // What has reached Supabase so far, saved on the device.
 export interface SyncState {
   userId: string; // The Supabase user the uploads belong to
@@ -178,7 +186,10 @@ export function restoredData(
   checkInRows: CheckInRow[],
   quizRoundRows: QuizRoundRow[],
   currentDay: string,
+  replyRows: CheckInReplyRow[] = [],
 ): RestoredData {
+  // Each check-in gets its AI quote and response back, matched by its id.
+  const replies = new Map(replyRows.map((row) => [row.check_in_id, row]));
   const answers = player.quiz_answers;
   const checkIns = [...checkInRows]
     .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))
@@ -195,7 +206,11 @@ export function restoredData(
           note: row.note,
           attribute: row.attribute,
         }),
-    );
+    )
+    .map((checkIn) => {
+      const reply = replies.get(checkIn.id);
+      return reply ? { ...checkIn, quote: reply.quote, response: reply.response } : checkIn;
+    });
 
   const startedFullTest = REMAINING_ITEMS.some((item) => answers[item.id] !== undefined);
   const savedToday = player.today; // The last game day saved, maybe not today

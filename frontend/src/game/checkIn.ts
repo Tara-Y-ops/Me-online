@@ -2,6 +2,7 @@
 // one quest gets at most one check-in a day (FR-3.2). Check-ins never change
 // scores (FR-1.4). storage/checkIns.ts saves them.
 
+import { addDays } from './chinaTime';
 import type { CheckIn } from './types';
 
 // The player's reaction to a quest at check-in.
@@ -25,4 +26,17 @@ export function existingCheckIn(checkIns: CheckIn[], questId: string, day: strin
 // time, which never changes, so the same check-in always has the same id.
 export function withId(checkIn: Omit<CheckIn, 'id'> & { id?: string }): CheckIn {
   return { ...checkIn, id: checkIn.id ?? `sprint1-${checkIn.questId}-${checkIn.createdAt}` };
+}
+
+// How many game days back the app fills in a missing AI quote and response,
+// counting today. Older check-ins, such as Sprint 1's from before the AI,
+// are left as they are.
+export const REPLY_FILL_DAYS = 7;
+
+// Check-ins from the last REPLY_FILL_DAYS game days that have no AI reply
+// yet, oldest first: saved offline, a failed try, or a phone that closed
+// before the reply arrived (FR-3.3, FR-11.1).
+export function checkInsMissingReply(checkIns: CheckIn[], today: string): CheckIn[] {
+  const firstDay = addDays(today, -(REPLY_FILL_DAYS - 1));
+  return checkIns.filter((checkIn) => !checkIn.quote && checkIn.day >= firstDay && checkIn.day <= today);
 }

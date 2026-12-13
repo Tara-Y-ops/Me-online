@@ -41,6 +41,8 @@ The function checks the caller's sign-in token itself. The app's public key alon
 | --- | --- | --- |
 | `check-in-reply` | Takes a check-in and its id, returns `{quote, response}`. Returns the saved reply if there is one; otherwise writes one, avoiding the player's last 20 quotes, and saves it in `check_in_replies`. At most 6 new replies per player in 24 hours | Saving from D2a; used by the app from D2b |
 
+The app asks `check-in-reply` when a check-in's result opens. If that fails (offline, or a model error), each background sync asks again for check-ins of the last 7 game days that still have no reply, one at a time, stopping at the first failure. Signing in on a new phone downloads the saved replies without writing new ones.
+
 The source is in `backend/supabase/functions/`. Each function keeps its prompt in its own `prompt.ts`, so the wording can be reviewed without reading the request code.
 
 ## Cost
