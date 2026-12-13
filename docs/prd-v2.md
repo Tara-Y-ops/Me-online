@@ -91,7 +91,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 
 - **FR-3.1** The only required input is Liked, Okay, or Disliked. The player can add an optional note of up to 200 characters. The empty field shows a prompt, such as "Did anything surprise you while doing it?", and a line below it says the note is used for badges and chapters. Tags are removed.
 - **FR-3.2** One submit creates one check-in. Double taps, retries, and reloads do not create duplicates. Check-ins do not create badges; badges come with weekly chapters (FR-6.1).
-- **FR-3.3** After saving, the app confirms the save, shows a short quote written by AI for this check-in, and streams a one- or two-sentence response below it. The player can leave at any point, and the quote and response keep generating. Offline, the result shows no quote or response; both are made once the phone is online and saved with the check-in.
+- **FR-3.3** After saving, the app confirms the save, shows a short quote written by AI for this check-in, and a one- or two-sentence response below it that appears word by word. The player can leave at any point, and the quote and response keep generating. Offline, the result shows no quote or response; both are made once the phone is online and saved with the check-in.
 - **FR-3.4** The quote and response are saved with the check-in and shown again in History. The quote is an original line written by the AI and is not attributed to anyone. It fits the quest's theme and the player's reaction, gentler after a dislike, and avoids quotes the player has seen recently. The response fits the quest and the player's feedback. Neither mentions scores, frames a dislike as failure, or invents feelings the player did not write.
 - **FR-3.5** The result shows this week's progress: "N more check-ins to unlock this week's chapter", or from 3 check-ins, "This week's chapter is unlocked. It arrives next Monday."
 
@@ -168,7 +168,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 
 ## Non-Functional Requirements
 
-- **NFR-1 Performance.** The Today board loads in under 2 seconds on a normal phone connection. The check-in quote appears and the response starts streaming within 3 seconds, and a badge image is usually ready within 60 seconds of its chapter being created.
+- **NFR-1 Performance.** The Today board loads in under 2 seconds on a normal phone connection. The check-in quote and response usually appear within 5 seconds, and a badge image is usually ready within 60 seconds of its chapter being created.
 - **NFR-2 Reliability.** If an upload or AI request fails, the data stays on the device or server and is retried. Nothing is lost.
 - **NFR-3 Data deletion.** After the test, a tester's data, including badges, images, chapters, and AI quests, is deleted on request.
 - **NFR-4 Access.** Every service the app uses, including the AI models, works from mainland China without a VPN.
@@ -195,7 +195,7 @@ The Sprint 2 test runs for one week, from Monday 4:00 a.m. to the next Monday 4:
 - A 7-day window before quests repeat.
 - Two new AI quests per pole each week, written on Monday.
 - Up to three sentences per chapter part.
-- The check-in quote and response start within 3 seconds, and a chapter's badge image is ready within 60 seconds.
+- The check-in quote and response appear within 5 seconds, and a chapter's badge image is ready within 60 seconds.
 
 ## References
 
