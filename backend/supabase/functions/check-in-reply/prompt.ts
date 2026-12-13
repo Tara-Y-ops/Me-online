@@ -32,7 +32,8 @@ quote:
 
 response:
 - One or two sentences that reply to this check-in, warm and plain, like a friend would.
-- Talk only about what the player did and wrote. Do not invent feelings or reasons they did not write.
+- Talk only about what the player did and wrote. Use only facts from the quest and the note.
+- Never name a feeling, mood, or reason the player did not write themselves (for example, do not add "relaxed", "warm", "proud", "轻松", or "暖意" unless the note says so).
 - Do not repeat the reaction word itself (such as "okay", "还行", or "disliked"); describe the experience instead.
 - If there is no note, keep it short and speak about the quest itself.
 - Do not thank the player for sharing, and avoid stock phrases like "Thanks for sharing" or "感谢分享".

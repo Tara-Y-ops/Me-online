@@ -49,6 +49,10 @@ export interface CheckIn {
   reaction: Reaction;
   note: string; // May be empty
   attribute: AttributeId; // The quest's attribute
+  // The AI quote and response (FR-3.3, FR-3.4), saved here once they arrive.
+  // Missing while offline or until the AI has written them.
+  quote?: string;
+  response?: string;
 }
 
 // What the player fills in on the check-in screen.

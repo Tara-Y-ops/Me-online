@@ -125,6 +125,7 @@ export function Main(props: MainProps) {
         <CheckInResultCard
           checkIn={page.checkIn}
           weekCount={checkInsInWeek(checkIns, weekOf(page.checkIn.day))}
+          onReplySaved={() => setCheckIns(loadCheckIns())}
           // "完成" goes back to the Today tab.
           onDone={() => {
             setPage(TABS);

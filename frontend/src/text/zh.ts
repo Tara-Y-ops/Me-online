@@ -193,6 +193,7 @@ export const ZH = {
   checkInResult: {
     title: '打卡完成！',
     saved: (pole: string) => `打卡已保存 · ${pole}`,
+    writing: '正在写…', // While the AI quote and response are on their way
     done: '完成',
   },
 
