@@ -49,7 +49,7 @@ The function checks the caller's sign-in token itself. The app's public key alon
 
 The app asks `check-in-reply` when a check-in's result opens. If that fails (offline, or a model error), each background sync asks again for check-ins of the last 7 game days that still have no reply, one at a time, stopping at the first failure. Signing in on a new phone downloads the saved replies without writing new ones.
 
-The source is in `backend/supabase/functions/`. Each function keeps its prompt in its own `prompt.ts`, so the wording can be reviewed without reading the request code.
+The source is in `backend/supabase/functions/`. Each function keeps its prompt in its own `prompt.ts`, so the wording can be reviewed without reading the request code. Code used by several functions (the Qwen call, table reads and writes, and the weekly job's request check) is in `_shared/`.
 
 ## Weekly job
 
