@@ -9,6 +9,7 @@ import { withId, type Reaction } from '../game/checkIn';
 import { REMAINING_ITEMS } from '../game/fullTest';
 import { lookOrDefault, type AvatarId, type CoverId, type Look } from '../game/look';
 import type { QuestKind, ShownQuest } from '../game/questPicker';
+import type { Showcase } from '../game/showcase';
 import { SHORT_FORM_ITEMS, type QuizAnswers } from '../game/quiz';
 import type { QuizForm, QuizRound } from '../game/quizRounds';
 import type { TodayState } from '../game/today';
@@ -31,6 +32,7 @@ export interface PlayerData {
   anonymousId: string;
   profile: Profile;
   look: Look | null; // null until the player picks one
+  showcase: Showcase;
   character: Character | null;
   setup: PlayerSetup | null;
   today: TodayState | null;
@@ -48,6 +50,7 @@ export interface PlayerRow {
   consented_at: string;
   cover: CoverId | null;
   avatar: AvatarId | null;
+  showcase: Showcase | null; // null in rows saved before the showcase existed
   scores: Record<AttributeId, number> | null;
   sides: Record<AttributeId, Side> | null;
   today: TodayState | null;
@@ -80,6 +83,7 @@ export function playerRow(data: PlayerData, now: Date): PlayerRow {
     consented_at: data.profile.consentedAt,
     cover: data.look?.cover ?? null,
     avatar: data.look?.avatar ?? null,
+    showcase: data.showcase,
     scores: character?.scores ?? null,
     sides: character?.sides ?? null,
     today: data.today,
@@ -179,6 +183,7 @@ export function pendingCheckIns(checkIns: CheckIn[], state: SyncState | null, us
 export interface RestoredData {
   profile: Profile;
   look: Look | null; // null if the player never picked one
+  showcase: Showcase | null; // null if never saved
   quizRounds: QuizRound[]; // Oldest first; empty for a Sprint 1 account
   // Sprint 1 answers. When quizRounds is empty, the app turns these into
   // rounds the first time it reads them (storage/quizRounds.ts).
@@ -238,6 +243,7 @@ export function restoredData(
   return {
     profile: { name: player.name, consentedAt: player.consented_at },
     look: player.cover || player.avatar ? lookOrDefault(player) : null,
+    showcase: player.showcase ?? null,
     quizRounds: [...quizRoundRows]
       .sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at))
       .map(

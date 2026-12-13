@@ -1,10 +1,12 @@
 // Profile tab (PRD v2 "Pages", FR-5.1): the shared header, then two pages
 // switched by tabs: Me (default) and Badges. The header stays the same on
-// both. The Badges page is empty until badges are added (FR-6).
+// both. Badges shows the badge wall (FR-6.2).
 
 import { useState } from 'react';
 import type { Look } from '../../game/look';
-import type { Profile } from '../../game/types';
+import type { Showcase } from '../../game/showcase';
+import type { Chapter, Profile } from '../../game/types';
+import { BadgesPage } from './BadgesPage';
 import { TEXT } from '../../text';
 import { MePage, type MePageProps } from './MePage';
 import { ProfileHeader } from './ProfileHeader';
@@ -18,10 +20,13 @@ interface ProfileTabProps extends MePageProps {
   look: Look;
   onEditLook: () => void;
   onOpenSettings: () => void;
+  chapters: Chapter[]; // Newest first; each has one badge
+  showcase: Showcase;
+  onOpenBadge: (week: string) => void;
 }
 
 export function ProfileTab(props: ProfileTabProps) {
-  const { profile, checkInCount, look, onEditLook, onOpenSettings, ...meProps } = props;
+  const { profile, checkInCount, look, onEditLook, onOpenSettings, chapters, showcase, onOpenBadge, ...meProps } = props;
   const [page, setPage] = useState<ProfilePage>('me');
 
   return (
@@ -32,6 +37,9 @@ export function ProfileTab(props: ProfileTabProps) {
         look={look}
         onEditLook={onEditLook}
         onOpenSettings={onOpenSettings}
+        chapters={chapters}
+        showcase={showcase}
+        onOpenBadge={onOpenBadge}
       />
 
       <div className="profile-tabs" role="tablist">
@@ -49,7 +57,7 @@ export function ProfileTab(props: ProfileTabProps) {
         ))}
       </div>
 
-      {page === 'me' ? <MePage {...meProps} /> : <p className="hint badges-empty">{TEXT.profile.badgesEmpty}</p>}
+      {page === 'me' ? <MePage {...meProps} /> : <BadgesPage chapters={chapters} onOpenBadge={onOpenBadge} />}
     </>
   );
 }

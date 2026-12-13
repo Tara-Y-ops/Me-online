@@ -10,6 +10,7 @@ import { loadCharacter } from '../storage/character';
 import { loadCheckIns } from '../storage/checkIns';
 import { loadLanguage } from '../storage/language';
 import { hasSavedLook, loadLook } from '../storage/look';
+import { loadShowcase } from '../storage/showcase';
 import { getAnonymousId, loadJson, saveJson } from '../storage/localStore';
 import { loadPlayerSetup } from '../storage/playerSetup';
 import { loadProfile } from '../storage/profile';
@@ -67,6 +68,7 @@ async function uploadAll(): Promise<void> {
       anonymousId: getAnonymousId(),
       profile,
       look: hasSavedLook() ? loadLook() : null,
+      showcase: loadShowcase(),
       character: loadCharacter(),
       setup: loadPlayerSetup(),
       today: loadSavedToday(),

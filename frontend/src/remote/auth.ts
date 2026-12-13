@@ -10,6 +10,7 @@ import { saveFullTestProgress } from '../storage/fullTest';
 import { loadLanguage, saveLanguage } from '../storage/language';
 import { clearAppData, getAnonymousId } from '../storage/localStore';
 import { saveLook } from '../storage/look';
+import { saveShowcase } from '../storage/showcase';
 import { savePlayerSetup } from '../storage/playerSetup';
 import { saveProfile } from '../storage/profile';
 import { saveQuizProgress } from '../storage/quizProgress';
@@ -121,6 +122,9 @@ function writeDeviceData(data: RestoredData, userId: string): void {
   saveProfile(data.profile);
   if (data.look) {
     saveLook(data.look);
+  }
+  if (data.showcase) {
+    saveShowcase(data.showcase);
   }
   // A Sprint 1 account has no rounds yet; they are made from the old answers
   // the first time the app reads them, then uploaded.

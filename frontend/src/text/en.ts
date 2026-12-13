@@ -255,7 +255,17 @@ export const EN: Text = {
     showcase: 'Showcase',
     emptySlot: 'Empty',
     pages: { me: 'Me', badges: 'Badges' },
-    badgesEmpty: 'Your badges will show up here after you check in',
+    badgesEmpty: "Check in 3 times in a week, and that week's badge arrives the next Monday",
+    badgeCount: (n) => count(n, 'badge'),
+  },
+
+  badge: {
+    title: 'Badge',
+    inProgress: 'In progress; made once you are online',
+    showcase: 'Put in the showcase',
+    moveLeft: 'Move left',
+    moveRight: 'Move right',
+    remove: 'Take out',
   },
 
   characterTab: {
