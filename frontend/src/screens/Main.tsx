@@ -13,14 +13,17 @@ import { canSwap } from '../game/today';
 import { checkInsInWeek, weekOf } from '../game/week';
 import type { Character, CheckIn, CheckInForm, Language, PlayerSetup, Profile } from '../game/types';
 import { getAccountEmail, signOut } from '../remote/auth';
+import { markChapterRead } from '../remote/chapters';
 import { syncToServer } from '../remote/sync';
+import { loadChapters, markReadOnDevice } from '../storage/chapters';
 import { loadCheckIns, submitCheckIn } from '../storage/checkIns';
 import { loadLook, saveLook } from '../storage/look';
 import { finishRound, resumeOrStartRound, saveRoundProgress, startNewRound } from '../storage/quizRounds';
 import { openToday, swapTodayQuest } from '../storage/todayQuests';
 import { TEXT } from '../text';
 import { AuthScreen } from './account/AuthScreen';
-import { BookTab } from './book/BookTab';
+import { BookTab, weekRange } from './book/BookTab';
+import { ChapterScreen } from './book/ChapterScreen';
 import { EditLookScreen } from './character/EditLookScreen';
 import { ProfileTab } from './character/ProfileTab';
 import { SettingsScreen } from './character/SettingsScreen';
@@ -47,7 +50,9 @@ type Page =
   // Opened from the Book tab, or from Today when all quests are done; back
   // returns to that tab.
   | { name: 'history' }
-  | { name: 'historyDetail'; index: number }
+  // backTo: where back returns; History unless opened from a chapter.
+  | { name: 'historyDetail'; index: number; backTo?: Page }
+  | { name: 'chapter'; week: string }
   // Retake the quiz from Profile, then answer a round of the chosen form.
   | { name: 'retake' }
   | { name: 'retakeQuiz'; form: QuizForm }
@@ -77,6 +82,12 @@ export function Main(props: MainProps) {
   // Loads today's saved quests, or picks a new set on a new game day.
   const [today, setToday] = useState(() => openToday(character, setup));
   const [checkIns, setCheckIns] = useState(loadCheckIns);
+  // Chapters are downloaded by the background sync; they are read again
+  // whenever the tab changes, so new ones show up (FR-10.3).
+  const [chapters, setChapters] = useState(loadChapters);
+  useEffect(() => {
+    setChapters(loadChapters());
+  }, [tab]);
   // The signed-in email, or null for an anonymous player.
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
 
@@ -186,7 +197,28 @@ export function Main(props: MainProps) {
       );
 
     case 'historyDetail':
-      return <HistoryDetail checkIn={checkIns[page.index]} onBack={() => setPage({ name: 'history' })} />;
+      return (
+        <HistoryDetail
+          checkIn={checkIns[page.index]}
+          onBack={() => setPage(page.backTo ?? { name: 'history' })}
+        />
+      );
+
+    case 'chapter': {
+      const chapter = chapters.find((c) => c.week === page.week);
+      if (!chapter) {
+        return null;
+      }
+      return (
+        <ChapterScreen
+          chapter={chapter}
+          weekLabel={weekRange(chapter.week)}
+          checkIns={checkIns}
+          onOpenCheckIn={(index) => setPage({ name: 'historyDetail', index, backTo: page })}
+          onBack={() => setPage(TABS)}
+        />
+      );
+    }
 
     case 'retake':
       return (
@@ -288,6 +320,13 @@ export function Main(props: MainProps) {
               <BookTab
                 checkIns={checkIns}
                 currentWeek={weekOf(gameDay())}
+                chapters={chapters}
+                onOpenChapter={(week) => {
+                  // Opening a chapter clears its unread dot (FR-10.3).
+                  setChapters(markReadOnDevice(week));
+                  markChapterRead(week);
+                  setPage({ name: 'chapter', week });
+                }}
                 onOpenHistory={() => setPage({ name: 'history' })}
               />
             )}
@@ -303,7 +342,7 @@ export function Main(props: MainProps) {
               />
             )}
           </main>
-          <BottomNav current={tab} onChange={setTab} />
+          <BottomNav current={tab} onChange={setTab} unreadBook={chapters.some((c) => !c.readAt)} />
         </>
       );
   }

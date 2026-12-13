@@ -169,6 +169,7 @@ These localStorage keys all start with `me-online:`.
 | `today` | Today's quests, swap, and finished quests |
 | `shownQuests` | Every quest shown on Today, including swapped-out ones, with its game day. Quests from the last 7 days are not drawn again. (Sprint 1 used `shownQuestIds`, without days, which is now ignored.) |
 | `aiQuests` | This player's AI-written quests, downloaded from `ai_quests` on each sync and added to the quest bank when the app opens |
+| `chapters` | The player's weekly chapters and badges, newest first, downloaded on each sync; a chapter opened on this device keeps its read time until the server has it |
 | `checkIns` | Every check-in, oldest first |
 | `language` | `zh` or `en`, the interface language |
 | `syncState` | The Supabase user the uploads belong to, and how many check-ins have been uploaded |

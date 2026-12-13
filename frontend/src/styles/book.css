@@ -70,3 +70,127 @@
   background: var(--color-done);
   color: var(--color-muted);
 }
+
+/* An unlocked week with its chapter: the title opens it. */
+.book-week-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.book-week-open span {
+  flex: 1;
+}
+
+/* The red dot for an unread chapter, on its entry and on the Book tab. */
+.unread-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d64545;
+}
+
+/* ---------- Chapter page ---------- */
+
+.chapter {
+  line-height: 1.9;
+  animation: chapter-in 300ms ease both;
+}
+
+@keyframes chapter-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter {
+    animation: none;
+  }
+}
+
+.chapter p {
+  margin: 0 0 8px;
+}
+
+.chapter-title {
+  margin: 6px 0 20px;
+  font-size: 26px;
+  line-height: 1.5;
+}
+
+.chapter-heading {
+  margin: 24px 0 8px;
+  color: var(--color-primary-dark);
+  font-size: 16px;
+}
+
+/* The badge image with its name and description beside it. */
+.chapter-badge {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.chapter-badge img,
+.chapter-badge-pending {
+  flex-shrink: 0;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.chapter-badge-pending {
+  border: 1px dashed var(--color-border-strong);
+  background: var(--color-tint);
+}
+
+.chapter-badge figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* A check-in the chapter mentions; opens it in History. */
+.chapter-link {
+  display: block;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  color: var(--color-primary-dark);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chapter-quiz-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font: inherit;
+  cursor: pointer;
+}

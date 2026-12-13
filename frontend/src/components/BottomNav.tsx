@@ -15,9 +15,10 @@ const TABS = [
 interface BottomNavProps {
   current: Tab;
   onChange: (tab: Tab) => void;
+  unreadBook?: boolean; // A red dot on Book while a chapter is unread (FR-10.3)
 }
 
-export function BottomNav({ current, onChange }: BottomNavProps) {
+export function BottomNav({ current, onChange, unreadBook = false }: BottomNavProps) {
   return (
     <nav className="bottom-nav">
       {TABS.map(({ id, icon: Icon }) => (
@@ -28,7 +29,10 @@ export function BottomNav({ current, onChange }: BottomNavProps) {
           aria-current={id === current ? 'page' : undefined}
           onClick={() => onChange(id)}
         >
-          <Icon size={24} aria-hidden="true" />
+          <span className="bottom-nav-icon">
+            <Icon size={24} aria-hidden="true" />
+            {id === 'book' && unreadBook && <i className="unread-dot" aria-label={TEXT.book.unread} />}
+          </span>
           <span>{TEXT.tabs[id]}</span>
         </button>
       ))}

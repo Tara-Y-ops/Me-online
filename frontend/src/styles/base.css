@@ -121,6 +121,18 @@ textarea {
 }
 
 /* The current tab's icon sits on a small tinted pill. */
+/* Holds the tab icon and, on Book, the unread dot at its corner. */
+.bottom-nav-icon {
+  position: relative;
+  display: flex;
+}
+
+.bottom-nav-icon .unread-dot {
+  position: absolute;
+  top: 0;
+  right: 10px;
+}
+
 .bottom-nav-item svg {
   box-sizing: content-box;
   padding: 3px 14px;
