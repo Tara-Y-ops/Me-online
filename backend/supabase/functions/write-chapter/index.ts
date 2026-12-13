@@ -15,14 +15,12 @@
 //    "badges" bucket. If the image fails, the next run tries again.
 
 import QUEST_BANK from '../_shared/quests.json' with { type: 'json' };
+import { askQwen, DASHSCOPE_URL, dashscopeKey, TEXT_MODEL } from '../_shared/dashscope.ts';
+import { DB_HEADERS, insertNew, select, SERVICE_KEY, SUPABASE_URL } from '../_shared/db.ts';
+import { addDays, json, readJobRequest } from '../_shared/http.ts';
 import { buildMessages, type ChapterCheckIn } from './prompt.ts';
 
-const DASHSCOPE = 'https://dashscope.aliyuncs.com';
-const TEXT_MODEL = Deno.env.get('QWEN_TEXT_MODEL') ?? 'qwen-plus';
 const IMAGE_MODEL = Deno.env.get('WAN_IMAGE_MODEL') ?? 'wanx2.1-t2i-turbo';
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
-const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-const DB_HEADERS = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' };
 
 const UNLOCK_CHECK_INS = 3;
 const EARLIER_DAYS = 28; // How far back "earlier weeks" reach
@@ -33,17 +31,12 @@ const TEXT_FIELDS = [
 ] as const;
 
 Deno.serve(async (request) => {
-  const secret = Deno.env.get('WRITE_QUESTS_SECRET');
-  if (!secret || request.headers.get('x-job-secret') !== secret) {
-    return json({ error: 'Not allowed' }, 401);
+  const job = await readJobRequest(request);
+  if (job instanceof Response) {
+    return job;
   }
-  const body = await request.json().catch(() => null);
-  const userId = typeof body?.userId === 'string' ? body.userId : '';
-  const week = typeof body?.week === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.week) ? body.week : '';
-  if (!userId || !week) {
-    return json({ error: 'userId and week (YYYY-MM-DD) are required' }, 400);
-  }
-  const apiKey = Deno.env.get('DASHSCOPE_API_KEY')?.trim();
+  const { userId, week } = job;
+  const apiKey = dashscopeKey();
   if (!apiKey) {
     return json({ error: 'DASHSCOPE_API_KEY is not set' }, 500);
   }
@@ -90,7 +83,7 @@ Deno.serve(async (request) => {
       return json({ skipped: `only ${thisWeek.length} check-ins` });
     }
 
-    const chapter = await writeChapter(apiKey, thisWeek, earlier);
+    const chapter = await writeChapter(thisWeek, earlier);
     if ('error' in chapter) {
       return json(chapter, 502);
     }
@@ -98,26 +91,19 @@ Deno.serve(async (request) => {
     const allIds = new Set([...thisWeekIds, ...earlier.map((c) => c.id)]);
     const { moment_check_in_ids, link_check_in_ids, ...text } = chapter;
 
-    const saved = await fetch(`${SUPABASE_URL}/rest/v1/chapters?on_conflict=user_id,week`, {
-      method: 'POST',
-      headers: { ...DB_HEADERS, Prefer: 'resolution=ignore-duplicates' },
-      body: JSON.stringify({
-        user_id: userId,
-        week,
-        check_in_count: thisWeek.length,
-        ...text,
-        moment_check_in_ids: moment_check_in_ids.filter((id) => thisWeekIds.has(id)),
-        link_check_in_ids: link_check_in_ids.filter((id) => allIds.has(id)),
-        // Every check-in the chapter was written from, so check-ins of this
-        // week that sync later can be listed apart (FR-9.3).
-        check_in_ids: [...thisWeekIds],
-        quiz_snapshot: await quizSnapshot(userId, weekEnd),
-        model: TEXT_MODEL,
-      }),
+    await insertNew('chapters', 'user_id,week', {
+      user_id: userId,
+      week,
+      check_in_count: thisWeek.length,
+      ...text,
+      moment_check_in_ids: moment_check_in_ids.filter((id) => thisWeekIds.has(id)),
+      link_check_in_ids: link_check_in_ids.filter((id) => allIds.has(id)),
+      // Every check-in the chapter was written from, so check-ins of this
+      // week that sync later can be listed apart (FR-9.3).
+      check_in_ids: [...thisWeekIds],
+      quiz_snapshot: await quizSnapshot(userId, weekEnd),
+      model: TEXT_MODEL,
     });
-    if (!saved.ok) {
-      throw new Error(`Saving the chapter failed: ${saved.status} ${await saved.text()}`);
-    }
 
     // The chapter is saved; a failed image is retried on the next run.
     try {
@@ -132,22 +118,12 @@ Deno.serve(async (request) => {
 });
 
 // Asks Qwen for the chapter and badge text, and checks every field.
-async function writeChapter(apiKey: string, thisWeek: ChapterCheckIn[], earlier: ChapterCheckIn[]) {
-  const reply = await fetch(`${DASHSCOPE}/compatible-mode/v1/chat/completions`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: TEXT_MODEL,
-      messages: buildMessages(thisWeek, earlier),
-      response_format: { type: 'json_object' },
-      temperature: 0.8,
-    }),
-  });
-  if (!reply.ok) {
-    return { error: `Model request failed: ${reply.status} ${(await reply.text()).slice(0, 300)}` };
+async function writeChapter(thisWeek: ChapterCheckIn[], earlier: ChapterCheckIn[]) {
+  const reply = await askQwen(buildMessages(thisWeek, earlier), { temperature: 0.8 });
+  if ('error' in reply) {
+    return reply;
   }
-  const data = await reply.json();
-  const c = JSON.parse(data.choices?.[0]?.message?.content ?? '{}');
+  const c = reply.content;
   if (!TEXT_FIELDS.every((field) => typeof c[field] === 'string' && c[field].trim())) {
     return { error: 'Model gave an incomplete chapter' };
   }
@@ -162,7 +138,7 @@ async function writeChapter(apiKey: string, thisWeek: ChapterCheckIn[], earlier:
 // Draws the badge with Wan (an async task: start it, then poll until done),
 // saves the image in the "badges" bucket, and records its path.
 async function makeBadgeImage(apiKey: string, userId: string, week: string, prompt: string): Promise<void> {
-  const started = await fetch(`${DASHSCOPE}/api/v1/services/aigc/text2image/image-synthesis`, {
+  const started = await fetch(`${DASHSCOPE_URL}/api/v1/services/aigc/text2image/image-synthesis`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'X-DashScope-Async': 'enable' },
     body: JSON.stringify({ model: IMAGE_MODEL, input: { prompt }, parameters: { size: '1024*1024', n: 1 } }),
@@ -175,7 +151,7 @@ async function makeBadgeImage(apiKey: string, userId: string, week: string, prom
   let imageUrl = '';
   for (let i = 0; i < 30 && !imageUrl; i++) {
     await new Promise((resolve) => setTimeout(resolve, 3000));
-    const task = await (await fetch(`${DASHSCOPE}/api/v1/tasks/${taskId}`, { headers: { Authorization: `Bearer ${apiKey}` } })).json();
+    const task = await (await fetch(`${DASHSCOPE_URL}/api/v1/tasks/${taskId}`, { headers: { Authorization: `Bearer ${apiKey}` } })).json();
     const status = task.output?.task_status;
     if (status === 'SUCCEEDED') {
       imageUrl = task.output.results?.[0]?.url ?? '';
@@ -225,20 +201,4 @@ async function quizSnapshot(userId: string, weekEnd: string) {
     `user_id=eq.${userId}&completed_at=lt.${weekEnd}T04:00:00%2B08:00&select=form,completed_at,scores&order=completed_at.desc&limit=1`,
   );
   return round ?? null;
-}
-
-async function select(table: string, query: string) {
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, { headers: DB_HEADERS });
-  if (!response.ok) {
-    throw new Error(`Reading ${table} failed: ${response.status} ${await response.text()}`);
-  }
-  return response.json();
-}
-
-function addDays(day: string, count: number): string {
-  return new Date(Date.parse(day) + count * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-}
-
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
