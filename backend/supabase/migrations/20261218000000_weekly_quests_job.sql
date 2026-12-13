@@ -35,7 +35,10 @@ declare
     for_week,
     date_trunc('week', (now() at time zone 'Asia/Shanghai') - interval '4 hours')::date
   );
-  job_secret text := (select decrypted_secret from vault.decrypted_secrets where name = 'write_quests_secret');
+  -- Trimmed, in case a line break was pasted with the secret.
+  job_secret text := (
+    select btrim(decrypted_secret, E' \n\r\t') from vault.decrypted_secrets where name = 'write_quests_secret'
+  );
   player uuid;
   requested integer := 0;
 begin
