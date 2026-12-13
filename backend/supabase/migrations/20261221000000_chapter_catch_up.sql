@@ -16,7 +16,7 @@ alter table public.chapters add column if not exists check_in_ids text[];
 
 drop function if exists public.request_weekly_chapters(date);
 
-create function public.request_weekly_chapters()
+create or replace function public.request_weekly_chapters()
 returns integer
 language plpgsql
 security definer
@@ -32,18 +32,22 @@ declare
   requested integer := 0;
 begin
   for due in
-    select c.user_id, date_trunc('week', c.day)::date as week
-    from public.check_ins c
-    where c.day < this_week
-    group by c.user_id, date_trunc('week', c.day)::date
-    having count(*) >= 3
-       and not exists (
-         select 1 from public.chapters ch
-         where ch.user_id = c.user_id
-           and ch.week = date_trunc('week', c.day)::date
-           and ch.badge_image_path is not null
-       )
-    order by week desc
+    select w.user_id, w.week
+    from (
+      -- Each player's finished weeks with at least 3 check-ins
+      select c.user_id, date_trunc('week', c.day)::date as week
+      from public.check_ins c
+      where c.day < this_week
+      group by 1, 2
+      having count(*) >= 3
+    ) w
+    where not exists (
+      select 1 from public.chapters ch
+      where ch.user_id = w.user_id
+        and ch.week = w.week
+        and ch.badge_image_path is not null
+    )
+    order by w.week desc
     limit 30 -- At most 30 calls an hour; the rest wait for the next run
   loop
     perform net.http_post(
