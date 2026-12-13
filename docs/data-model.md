@@ -80,6 +80,26 @@ The AI quote and response for each check-in (FR-3.3, FR-3.4). Only the `check-in
 
 The primary key is `user_id` and `check_in_id`. Replies written before both languages were made have only one language filled in; the app shows it in either language.
 
+### ai_quests
+
+Quests written by AI for one player (FR-12), with the same fields as a hand-written quest in `data/quests.json`. Only the `write-quests` Edge Function adds rows; players read their own.
+
+| Column | Type | What it holds |
+| --- | --- | --- |
+| `user_id` | uuid | Supabase user ID |
+| `id` | text | Quest ID such as `ai-2026-12-21-curiosity-high-1` |
+| `week` | date | The Monday of the week it was written for |
+| `attribute`, `pole` | text | The attribute and pole it belongs to |
+| `category` | text | `body`, `campus`, `creative`, `food`, `learning`, `social`, or `solo` |
+| `minutes` | integer | Estimated minutes, 5 to 60 |
+| `title_zh`, `title_en` | text | Title |
+| `description_zh`, `description_en` | text | How to do it |
+| `done_when_zh`, `done_when_en` | text | When it counts as done |
+| `model` | text | The model that wrote it |
+| `created_at` | timestamptz | When it was written |
+
+The primary key is `user_id` and `id`.
+
 ### quiz_rounds
 
 One row per quiz round (FR-1.2, FR-1.3). The app uploads every round on each sync, so an unfinished round's row is updated as the player answers. The latest row with `completed_at` is the current result. Rounds left unfinished stay for the research.
@@ -109,7 +129,7 @@ Signing up adds an email and password to the phone's anonymous user, so its rows
 
 ## Deleting a tester's data
 
-To delete a tester's data on request (NFR-4), find their user under Authentication > Users in the Supabase dashboard and delete it. Their `players` row, `check_ins`, `check_in_replies`, and `quiz_rounds` are deleted with it. To find the right user, ask the tester for their display name and look it up in `players`.
+To delete a tester's data on request (NFR-4), find their user under Authentication > Users in the Supabase dashboard and delete it. Their `players` row, `check_ins`, `check_in_replies`, `quiz_rounds`, and `ai_quests` are deleted with it. To find the right user, ask the tester for their display name and look it up in `players`.
 
 ## Data on the phone
 

@@ -84,7 +84,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 - **FR-12.1** AI writes new quests in the same form as the hand-written ones: an attribute and pole, a title, how to do it, when it counts as done, and the estimated minutes. Like all AI content, each quest is written in both Chinese and English (FR-8.2).
 - **FR-12.2** Each player has their own pool: the hand-written quests plus the AI quests written for them. The draw and swap rules in FR-2 apply to the whole pool, so a new quest is drawn like any other.
 - **FR-12.3** New quests are based on the player's check-ins: the quests they did, their reactions, and their notes. They are new activities, not rewordings of quests already in the pool. Each one is safe, legal, free or low cost, and can be done in one day.
-- **FR-12.4** Quests are written in the background, so the draw never waits for them. Every Monday at 4:00 a.m., the weekly job adds two new quests for each of the 10 poles. Until a player's first Monday, the pool is the hand-written quests only.
+- **FR-12.4** Quests are written in the background, so the draw never waits for them. Every Monday at 4:00 a.m., the weekly job adds two new quests for each of the 10 poles for every player who checked in during the week that just ended, based on their check-ins of the last two weeks. A player with no check-ins that week gets no new quests until a later Monday. Until a player's first Monday, the pool is the hand-written quests only.
 - **FR-12.5** A quest that fails to be written is retried (FR-11.1). AI quests follow the tone rules in FR-11.2.
 
 ### FR-3 Check-in and reward (changes FR-3)
