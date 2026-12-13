@@ -8,7 +8,7 @@ This document replaces the [V1 PRD](prd.md) for Sprint 2 and can be read on its 
 
 - A daily draw of three quests, with one swap a day, from the hand-written pool plus AI-written quests added for each player.
 - Check-in with a required reaction and an optional note. Tags are removed.
-- An AI response and an AI badge (image, name, description) for every check-in.
+- After every check-in, a short quote and a response, both written by AI. One AI badge (image, name, description) for every weekly chapter.
 - A Profile with a shared header, a three-badge showcase, the Big Five, and the badge wall.
 - A Book with weekly AI chapters and History.
 - Quiz retakes, 15 or 60 items, at any time.
@@ -30,7 +30,7 @@ The bottom navigation is **Today / Book / Profile**.
 
 | Page | Content |
 |---|---|
-| Today | The day's three quest cards. Quest detail → check-in → response and badge reveal. |
+| Today | The day's three quest cards. Quest detail → check-in → quote and response. |
 | Book | This week's check-in progress, weekly chapters listed by week, and the entry to History. |
 | Profile | A shared header with background, avatar, name, and a showcase of three badge slots. Below it are two pages, switched by tabs: **Me** (default; Big Five, the date of the current result, retake) and **Badges** (the badge wall). Quest style, focus attributes, account, and language settings open from Profile. |
 
@@ -90,9 +90,9 @@ Neither pole is better than the other. Screens show how far the player leans as 
 ### FR-3 Check-in and reward (changes FR-3)
 
 - **FR-3.1** The only required input is Liked, Okay, or Disliked. The player can add an optional note of up to 200 characters. The empty field shows a prompt, such as "Did anything surprise you while doing it?", and a line below it says the note is used for badges and chapters. Tags are removed.
-- **FR-3.2** One submit creates one check-in and one badge. Double taps, retries, and reloads do not create duplicates.
-- **FR-3.3** After saving, the app confirms the save, streams a one- or two-sentence response, shows a glowing badge outline, and reveals the badge when its image is ready. The player can leave at any point, and the response and badge keep generating.
-- **FR-3.4** The response is saved with the check-in and shown again in the badge details. It fits the quest and the player's feedback. It does not mention scores, frame a dislike as failure, or invent feelings the player did not write.
+- **FR-3.2** One submit creates one check-in. Double taps, retries, and reloads do not create duplicates. Check-ins do not create badges; badges come with weekly chapters (FR-6.1).
+- **FR-3.3** After saving, the app confirms the save, shows a short quote written by AI for this check-in, and streams a one- or two-sentence response below it. The player can leave at any point, and the quote and response keep generating. Offline, the result shows no quote or response; both are made once the phone is online and saved with the check-in.
+- **FR-3.4** The quote and response are saved with the check-in and shown again in History. The quote is an original line written by the AI and is not attributed to anyone. It fits the quest's theme and the player's reaction, gentler after a dislike, and avoids quotes the player has seen recently. The response fits the quest and the player's feedback. Neither mentions scores, frames a dislike as failure, or invents feelings the player did not write.
 - **FR-3.5** The result shows this week's progress: "N more check-ins to unlock this week's chapter", or from 3 check-ins, "This week's chapter is unlocked. It arrives next Monday."
 
 ### FR-5 Profile and showcase (changes FR-5)
@@ -102,9 +102,9 @@ Neither pole is better than the other. Screens show how far the player leans as 
 
 ### FR-6 Badge wall (replaces the Preference Map)
 
-- **FR-6.1** Each check-in creates a badge with an AI-generated image, a name, and a one-sentence description. Badges appear from the first check-in.
-- **FR-6.2** The wall shows all badges, newest first, with filters for the 10 poles, in the attribute order above with the high pole first, and for the three reactions. A badge belongs to its quest's pole, even when the player disliked the quest.
-- **FR-6.3** Tapping a badge shows the quest, check-in time, reaction, note, the AI response, and the showcase action.
+- **FR-6.1** Each weekly chapter creates one badge with an AI-generated image, a name, and a one-sentence description, made together with the chapter from that week's check-ins (FR-10). A week that does not unlock a chapter has no badge, so a player's first badge arrives with their first chapter.
+- **FR-6.2** The wall shows all badges, newest first. There are no filters.
+- **FR-6.3** Tapping a badge shows its name and description, the week it comes from with a link to its chapter, and the showcase action.
 - **FR-6.4** A badge that is still generating or failed keeps its place with an "In progress" label and a basic style, and is replaced in place when ready.
 - **FR-6.5** The V1 preference table and energizer and drainer lists are removed.
 
@@ -112,7 +112,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 
 - **FR-10.1** The contents list has an entry for every week with at least one check-in, newest first. The current week shows its progress.
 - **FR-10.2** A finished week with 1 or 2 check-ins shows its dates, check-in count, and "Not unlocked", with no chapter text.
-- **FR-10.3** From Monday 4:00 a.m., the new chapter shows "Writing" until it is ready. It is then marked unread, with a red dot on the Book tab and on the chapter's entry. The dot clears when the player opens the chapter. If creation fails, the same chapter is retried. A week never gets a second chapter.
+- **FR-10.3** From Monday 4:00 a.m., the new chapter and its badge (FR-6.1) are created, and the chapter shows "Writing" until it is ready. It is then marked unread, with a red dot on the Book tab and on the chapter's entry. The dot clears when the player opens the chapter. If creation fails, the same chapter is retried. A week never gets a second chapter.
 - **FR-10.4** A chapter is based on that week's quests, reactions, and notes, and has four parts:
   1. **Title**
   2. **A moment worth keeping:** one to three sentences about a check-in from the week.
@@ -135,13 +135,13 @@ Neither pole is better than the other. Screens show how far the player leans as 
 
 ### FR-9 Data and sync (changes FR-9)
 
-- **FR-9.1** Guest mode, sign-in, sync, privacy, and data deletion stay as in V1. The new data also belongs to the player: daily sets and swaps, quiz rounds, the showcase, badge status, AI responses, chapters, and AI quests.
-- **FR-9.2** Offline, check-ins on quests already drawn are saved on the device and upload quietly once the phone is back online. There is no offline message; the result looks the same online or offline. The badge shows "In progress" until it is created, with a note that it is made once the phone is online. Retries do not change the check-in time or count the check-in twice. Drawing quests, creating AI content, and restoring on a new device need a connection.
+- **FR-9.1** Guest mode, sign-in, sync, privacy, and data deletion stay as in V1. The new data also belongs to the player: daily sets and swaps, quiz rounds, the showcase, badge status, AI quotes and responses, chapters, and AI quests.
+- **FR-9.2** Offline, check-ins on quests already drawn are saved on the device and upload quietly once the phone is back online. There is no offline message; the result looks the same online or offline. The quote and response are made once the phone is online. Retries do not change the check-in time or count the check-in twice. Drawing quests, creating AI content, and restoring on a new device need a connection.
 - **FR-9.3** If a check-in syncs after its week has ended and brings the week to 3 check-ins, that week's chapter is created. If the chapter already exists, the check-in is listed in a "Synced later" section at the end of the chapter, with a link to it. The chapter text is not rewritten, and the week's check-in count in the contents is updated.
 
 ### FR-11 AI content (new)
 
-- **FR-11.1** Responses, badges, chapters, and AI quests retry on their own in the background. The player sees no error, and a failure never blocks the daily quests or loses a check-in.
+- **FR-11.1** Quotes, responses, badges, chapters, and AI quests retry on their own in the background. The player sees no error, and a failure never blocks the daily quests or loses a check-in.
 - **FR-11.2** AI content describes only what the player did and wrote. It does not label the player's personality, judge either pole as better, treat the number of check-ins as how much the player likes something, or guess reasons the player did not write.
 
 ## Acceptance Criteria
@@ -151,8 +151,9 @@ Neither pole is better than the other. Screens show how far the player leans as 
 | Reload or reopen the app on the same game day | Same three quests; swap and check-in status unchanged |
 | Leave the app open past 4:00 a.m., then come back to it | Today shows the new day's quests |
 | Retake the quiz or change quest style after today's draw | Today's set unchanged; the next set uses the new settings |
-| Check in, then leave before the badge image is ready | Check-in counted; one "In progress" badge that updates in place |
-| Submit the same check-in twice | One check-in and one badge |
+| Check in, then leave before the response is ready | Check-in counted; the quote and response are saved when ready and shown in History |
+| Submit the same check-in twice | One check-in |
+| A week unlocks a chapter | One badge is made with the chapter; weeks without a chapter have no badge |
 | Every stretch quest was shown in the last 7 days | The draw or swap gives a home quest; nothing repeats |
 | The weekly job runs on Monday at 4:00 a.m. | Two new AI quests for each pole join the player's pool and can be drawn from that day |
 | Check-ins on Sunday night and Monday at 3:59 a.m. | Count for the week that just ended; 4:00 a.m. counts for the new week |
@@ -167,7 +168,7 @@ Neither pole is better than the other. Screens show how far the player leans as 
 
 ## Non-Functional Requirements
 
-- **NFR-1 Performance.** The Today board loads in under 2 seconds on a normal phone connection. The check-in response starts streaming within 3 seconds, and a badge image is usually ready within 60 seconds.
+- **NFR-1 Performance.** The Today board loads in under 2 seconds on a normal phone connection. The check-in quote appears and the response starts streaming within 3 seconds, and a badge image is usually ready within 60 seconds of its chapter being created.
 - **NFR-2 Reliability.** If an upload or AI request fails, the data stays on the device or server and is retried. Nothing is lost.
 - **NFR-3 Data deletion.** After the test, a tester's data, including badges, images, chapters, and AI quests, is deleted on request.
 - **NFR-4 Access.** Every service the app uses, including the AI models, works from mainland China without a VPN.
@@ -194,7 +195,7 @@ The Sprint 2 test runs for one week, from Monday 4:00 a.m. to the next Monday 4:
 - A 7-day window before quests repeat.
 - Two new AI quests per pole each week, written on Monday.
 - Up to three sentences per chapter part.
-- The check-in response starts within 3 seconds, and badge images are ready within 60 seconds.
+- The check-in quote and response start within 3 seconds, and a chapter's badge image is ready within 60 seconds.
 
 ## References
 
