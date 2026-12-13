@@ -68,3 +68,20 @@ export interface CheckInForm {
   reaction: Reaction;
   note: string;
 }
+
+// A weekly chapter and its badge (PRD v2 FR-10, FR-6.1), written on the
+// server every Monday. All AI text is in Chinese and English (FR-8.2).
+export interface Chapter {
+  week: string; // The Monday its week started on
+  checkInCount: number;
+  title: Bilingual;
+  moment: Bilingual; // A moment worth keeping
+  momentCheckInIds: string[]; // The check-ins it mentions (CheckIn.id)
+  link: Bilingual; // Link to earlier weeks
+  linkCheckInIds: string[];
+  ideas: Bilingual; // Ideas for next week
+  // The quiz result current when the week ended (FR-10.6), or null.
+  quizSnapshot: { form: 'short' | 'full'; completedAt: string; scores: Record<AttributeId, number> } | null;
+  badge: { name: Bilingual; description: Bilingual; imagePath: string | null };
+  readAt: string | null; // null shows the unread dot (FR-10.3)
+}

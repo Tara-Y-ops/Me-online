@@ -1,7 +1,7 @@
 // Uploads the device's data to Supabase: the players row, every quiz round,
 // and any check-ins not uploaded yet (PRD FR-9.2). Then fills in the AI
 // quote and response for recent check-ins that have none (FR-11.1), and
-// downloads this player's AI-written quests (FR-12). Runs when the app opens, after each save
+// downloads this player's AI-written quests (FR-12) and chapters (FR-10). Runs when the app opens, after each save
 // (including today's quests and the language changing), and when the phone
 // comes back online. If anything fails, the data stays on the device and the
 // next run tries again (NFR-3). Nothing is shown to the player either way.
@@ -16,6 +16,7 @@ import { loadProfile } from '../storage/profile';
 import { loadQuizRounds } from '../storage/quizRounds';
 import { loadSavedToday } from '../storage/todayQuests';
 import { downloadAiQuests } from './aiQuests';
+import { downloadChapters } from './chapters';
 import { fillMissingReplies } from './checkInReply';
 import { checkInRow, pendingCheckIns, playerRow, quizRoundRow, type SyncState } from './rows';
 import { ensureSignedIn, supabase } from './supabase';
@@ -113,5 +114,6 @@ async function uploadAll(): Promise<void> {
   markUploaded(userId, checkIns.length);
 
   await downloadAiQuests();
+  await downloadChapters();
   await fillMissingReplies();
 }
