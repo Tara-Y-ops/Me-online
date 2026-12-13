@@ -121,7 +121,7 @@ export const EN: Text = {
   selfCheck: {
     title: 'Does this sound like you?',
     intro: 'Look at these results. Do they match how you see yourself?',
-    options: { yes: 'Very much', partly: 'Somewhat', no: 'Not really' },
+    options: { yes: 'Very true', partly: 'Mostly true', no: 'Not true' },
     next: 'Next',
   },
 

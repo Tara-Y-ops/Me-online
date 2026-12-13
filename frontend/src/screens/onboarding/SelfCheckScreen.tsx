@@ -1,5 +1,8 @@
-// 05a Does this sound like you? The player rates each attribute as
-// 很像我 / 有点像 / 不太像. All five are required; there is no skip (FR-1.7).
+// Does this sound like you? (Sprint 2 design in ui-review/.) Each attribute
+// has a three-step slider: 非常符合 → 基本符合 → 并不符合, starting at the
+// middle. The player can drag it, tap the track or a label, or use the arrow
+// keys, and can continue without moving any (PRD v2 FR-1.1).
+// Saved as before: 非常符合 = yes, 基本符合 = partly, 并不符合 = no.
 
 import { useState } from 'react';
 import { leaningLabel } from '../../components/AttributeBar';
@@ -8,7 +11,14 @@ import { ATTRIBUTE_IDS, type AttributeId } from '../../game/attributes';
 import type { Character, SelfCheck } from '../../game/types';
 import { TEXT } from '../../text';
 
+// Slider steps from left to right.
 const OPTIONS: SelfCheck[] = ['yes', 'partly', 'no'];
+
+// Every slider starts at 基本符合.
+const START = Object.fromEntries(ATTRIBUTE_IDS.map((attribute) => [attribute, 'partly'])) as Record<
+  AttributeId,
+  SelfCheck
+>;
 
 interface SelfCheckScreenProps {
   character: Character;
@@ -17,8 +27,11 @@ interface SelfCheckScreenProps {
 }
 
 export function SelfCheckScreen({ character, onBack, onNext }: SelfCheckScreenProps) {
-  const [answers, setAnswers] = useState<Partial<Record<AttributeId, SelfCheck>>>({});
-  const allAnswered = ATTRIBUTE_IDS.every((attribute) => answers[attribute]);
+  const [answers, setAnswers] = useState<Record<AttributeId, SelfCheck>>(START);
+
+  function choose(attribute: AttributeId, option: SelfCheck) {
+    setAnswers((prev) => ({ ...prev, [attribute]: option }));
+  }
 
   return (
     <div className="page">
@@ -35,14 +48,25 @@ export function SelfCheckScreen({ character, onBack, onNext }: SelfCheckScreenPr
                 {leaningLabel(attribute, character.scores[attribute], character.sides[attribute])}
               </span>
             </p>
-            <div className="chip-row">
+            <input
+              type="range"
+              className="self-check-slider"
+              min={0}
+              max={OPTIONS.length - 1}
+              step={1}
+              value={OPTIONS.indexOf(answers[attribute])}
+              aria-label={TEXT.attributeNames[attribute]}
+              aria-valuetext={TEXT.selfCheck.options[answers[attribute]]}
+              onChange={(event) => choose(attribute, OPTIONS[Number(event.target.value)])}
+            />
+            <div className="slider-labels">
               {OPTIONS.map((option) => (
                 <button
                   key={option}
                   type="button"
-                  className={answers[attribute] === option ? 'chip chip-selected' : 'chip'}
-                  aria-pressed={answers[attribute] === option}
-                  onClick={() => setAnswers((prev) => ({ ...prev, [attribute]: option }))}
+                  className={answers[attribute] === option ? 'slider-label slider-label-selected' : 'slider-label'}
+                  tabIndex={-1} // The slider itself takes keyboard focus
+                  onClick={() => choose(attribute, option)}
                 >
                   {TEXT.selfCheck.options[option]}
                 </button>
@@ -53,12 +77,7 @@ export function SelfCheckScreen({ character, onBack, onNext }: SelfCheckScreenPr
       </div>
 
       <div className="page-footer">
-        <button
-          type="button"
-          className="button-primary"
-          disabled={!allAnswered}
-          onClick={() => onNext(answers as Record<AttributeId, SelfCheck>)}
-        >
+        <button type="button" className="button-primary" onClick={() => onNext(answers)}>
           {TEXT.selfCheck.next}
         </button>
       </div>

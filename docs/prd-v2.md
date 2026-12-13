@@ -54,7 +54,7 @@ Example: Monday Nov 30, 4:00 a.m. to Monday Dec 7, 4:00 a.m. is one week. A chec
 
 ### FR-1 Quiz and scores (changes FR-1, removes FR-4)
 
-- **FR-1.1** First-time onboarding stays as in V1: display name, consent, the 15-item BFI-2-XS (Soto & John, 2017b) in Chinese (Zhang et al., 2022) or English, the result, the self-check, quest style, and focus attributes.
+- **FR-1.1** First-time onboarding stays as in V1: display name, consent, the 15-item BFI-2-XS (Soto & John, 2017b) in Chinese (Zhang et al., 2022) or English, the result, the self-check, quest style, and focus attributes. The self-check gives each attribute a three-step slider, 非常符合 / 基本符合 / 并不符合 (Very true / Mostly true / Not true), that starts at 基本符合; the player can continue without moving it.
 - **FR-1.2** The player can retake the quiz from Profile at any time, choosing the 15-item BFI-2-XS or the 60-item BFI-2 (Soto & John, 2017a). Each retake is a new round that asks all of its items and does not reuse earlier answers. An unfinished round can be resumed and does not replace the current result.
 - **FR-1.3** The latest completed round is the current result. It stores the date, quiz type, and five scores. Profile shows the date it was completed, and the retake page shows its quiz type and date.
 - **FR-1.4** Scoring stays as in V1: answers are scored with the BFI-2 key and turned into five attributes from 0 to 100 (Cohen et al., 1999). A score of exactly 50 is neutral. Check-ins, badges, and chapters never change scores. V1 score changes from check-ins, the weekly limit, side switches, and adding check-in changes back after the 60-item quiz are removed (V1 FR-1.6, FR-4).
