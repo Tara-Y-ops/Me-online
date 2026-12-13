@@ -1,4 +1,4 @@
-// One attribute as a two-way bar (Sprint 2 design in ui-review/):
+// One attribute as a two-way bar (Sprint 2 design):
 // - Top: the attribute name with its color dot, and how far the player
 //   leans, e.g. "65.0% 内向", or "中立" for exactly 50.
 // - Middle: a bar in the attribute's color, filled from the pole the player

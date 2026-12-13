@@ -1,5 +1,5 @@
 // The AI quote and response for a check-in, on a sheet like a page of a
-// book (Sprint 2 design in ui-review/). On the check-in result the response
+// book (Sprint 2 design). On the check-in result the response
 // is typed out; in History it is shown at once.
 
 import { Typewriter } from './Typewriter';

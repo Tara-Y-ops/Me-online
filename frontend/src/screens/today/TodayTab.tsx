@@ -1,4 +1,4 @@
-// Today tab (Sprint 2 design in ui-review/): a one-line greeting and the
+// Today tab (Sprint 2 design): a one-line greeting and the
 // day's three quests, sized to fit one phone screen; or an "all done"
 // message once every quest is checked in (PRD v2 FR-2, FR-3).
 // Tapping a card opens its detail page, where the daily swap is. The data

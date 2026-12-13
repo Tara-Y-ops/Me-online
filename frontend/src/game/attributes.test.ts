@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampScore, formatPercent, percentToward } from './attributes';
-
-describe('clampScore', () => {
-  it('keeps scores inside 0 to 100', () => {
-    expect(clampScore(-5)).toBe(0);
-    expect(clampScore(42)).toBe(42);
-    expect(clampScore(105)).toBe(100);
-  });
-});
+import { formatPercent, percentToward } from './attributes';
 
 describe('percentToward', () => {
   it('matches the PRD example: score 35 is 65% toward the low pole', () => {
