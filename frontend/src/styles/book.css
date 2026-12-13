@@ -1,4 +1,4 @@
-/* Book tab. */
+/* Book tab: this week's progress, the weekly chapters, and History. */
 
 /* One row that opens a page, such as History: icon, title, hint, arrow. */
 .book-entry {
@@ -22,4 +22,51 @@
 
 .book-entry .hint {
   margin: 0;
+}
+
+.book-week-dates {
+  margin: 0 0 8px;
+}
+
+.book-empty {
+  margin: 0 0 16px;
+}
+
+.book-weeks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+/* One week: dates and count on top, its status below. */
+.book-week {
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.book-week .hint {
+  margin: 0;
+}
+
+.book-week-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-weight: 600;
+}
+
+/* "少于 3 次打卡" sits on the right of "未解锁". */
+.book-week-status .hint {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+/* A locked week is grayed out. */
+.book-week-locked {
+  background: var(--color-done);
+  color: var(--color-muted);
 }

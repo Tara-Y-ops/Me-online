@@ -198,6 +198,18 @@ export const ZH = {
 
   // Book tab. Weekly chapters come later; for now it opens History.
   book: {
+    thisWeek: (range: string) => `本周 · ${range}`,
+    // e.g. "12月7日 – 13日", or "11月30日 – 12月6日" across months
+    weekRange: (startMonth: number, startDay: number, endMonth: number, endDay: number) =>
+      startMonth === endMonth
+        ? `${startMonth}月${startDay}日 – ${endDay}日`
+        : `${startMonth}月${startDay}日 – ${endMonth}月${endDay}日`,
+    chapters: '每周章节',
+    noChapters: '一周打卡满 3 次，下周一就会收到这一周的章节。',
+    checkInCount: (count: number) => `${count} 次打卡`,
+    locked: '未解锁',
+    lockedNote: '少于 3 次打卡',
+    unlocked: '已解锁 · 章节即将送到',
     allCheckIns: '所有打卡',
   },
 

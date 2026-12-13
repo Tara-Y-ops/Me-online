@@ -182,6 +182,17 @@ export const EN: Text = {
   },
 
   book: {
+    thisWeek: (range) => `This week · ${range}`,
+    weekRange: (startMonth, startDay, endMonth, endDay) =>
+      startMonth === endMonth
+        ? `${MONTHS[startMonth - 1]} ${startDay} – ${endDay}`
+        : `${MONTHS[startMonth - 1]} ${startDay} – ${MONTHS[endMonth - 1]} ${endDay}`,
+    chapters: 'Weekly chapters',
+    noChapters: 'Check in 3 times in a week, and that week\'s chapter arrives the next Monday.',
+    checkInCount: (n) => count(n, 'check-in'),
+    locked: 'Not unlocked',
+    lockedNote: 'Fewer than 3 check-ins',
+    unlocked: 'Unlocked · chapter on its way',
     allCheckIns: 'All check-ins',
   },
 
