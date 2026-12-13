@@ -1,4 +1,4 @@
-// One quest on the Today board (Sprint 2 design in ui-review/): the
+// One quest on the Today board (Sprint 2 design): the
 // attribute with its color dot, the estimated time, the title, a short
 // description, the kind (挑战 or 舒适区), and "我做到了".
 // Tapping the top of the card opens the quest detail page, which is also

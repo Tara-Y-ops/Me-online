@@ -34,13 +34,7 @@ export function sideOf(score: number): Side {
 }
 
 // Scores run from 0 (fully low pole) to 100 (fully high pole).
-export const MIN_SCORE = 0;
 export const MAX_SCORE = 100;
-
-// Keeps a score inside 0 to 100.
-export function clampScore(score: number): number {
-  return Math.min(MAX_SCORE, Math.max(MIN_SCORE, score));
-}
 
 // How far the player leans toward a given pole, as a percentage.
 // Example: a score of 35 is 65% toward 'low' and 35% toward 'high'.

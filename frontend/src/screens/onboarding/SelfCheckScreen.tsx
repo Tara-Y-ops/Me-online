@@ -1,4 +1,4 @@
-// Does this sound like you? (Sprint 2 design in ui-review/.) Each attribute
+// Does this sound like you? (Sprint 2 design.) Each attribute
 // has a three-step slider: 非常符合 → 基本符合 → 并不符合, starting at the
 // middle. The player can drag it, tap the track or a label, or use the arrow
 // keys, and can continue without moving any (PRD v2 FR-1.1).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, gameDay, gameWeekStart } from './chinaTime';
+import { addDays, gameDay } from './chinaTime';
 
 // Builds a moment from a China-time wall clock reading, e.g. '2026-10-24 04:00'.
 function chinaTime(text: string): Date {
@@ -25,26 +25,6 @@ describe('gameDay', () => {
   it('handles the end of a year', () => {
     expect(gameDay(chinaTime('2027-01-01 03:59'))).toBe('2026-12-31');
     expect(gameDay(chinaTime('2027-01-01 04:00'))).toBe('2027-01-01');
-  });
-});
-
-describe('gameWeekStart', () => {
-  it('returns the Monday of the week', () => {
-    expect(gameWeekStart(chinaTime('2026-10-24 12:00'))).toBe('2026-10-19');
-  });
-
-  it('starts a new week at 4:00 a.m. China time on Monday', () => {
-    expect(gameWeekStart(chinaTime('2026-10-26 03:59'))).toBe('2026-10-19');
-    expect(gameWeekStart(chinaTime('2026-10-26 04:00'))).toBe('2026-10-26');
-  });
-
-  it('treats Sunday as the last day of the week', () => {
-    expect(gameWeekStart(chinaTime('2026-10-25 22:00'))).toBe('2026-10-19');
-  });
-
-  it('handles a week that spans two years', () => {
-    // 2027-01-01 is a Friday; its week began on Monday 2026-12-28.
-    expect(gameWeekStart(chinaTime('2027-01-01 12:00'))).toBe('2026-12-28');
   });
 });
 

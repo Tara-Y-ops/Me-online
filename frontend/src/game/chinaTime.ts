@@ -22,14 +22,6 @@ export function gameDay(now: Date = new Date()): string {
   return toDateString(shiftToGameTime(now));
 }
 
-// The Monday that starts the game week a moment belongs to, e.g. "2026-10-19".
-export function gameWeekStart(now: Date = new Date()): string {
-  const shifted = shiftToGameTime(now);
-  // getUTCDay: 0 is Sunday, 1 is Monday, ..., 6 is Saturday.
-  const daysSinceMonday = (shifted.getUTCDay() + 6) % 7;
-  return toDateString(new Date(shifted.getTime() - daysSinceMonday * DAY_MS));
-}
-
 // The game day `count` days after `day` (or before, if count is negative),
 // e.g. addDays("2026-10-31", 1) is "2026-11-01".
 export function addDays(day: string, count: number): string {

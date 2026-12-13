@@ -1,4 +1,4 @@
-// Each attribute's color, from the approved design in ui-review/. Used for
+// Each attribute's color, from the approved Sprint 2 design. Used for
 // the dot next to an attribute name and for the personality bars. The
 // colors are CSS variables defined in styles/base.css.
 
