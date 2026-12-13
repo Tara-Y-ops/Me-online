@@ -1,21 +1,29 @@
 // Supabase Edge Function: the quote and response for one check-in
-// (PRD v2 FR-3.3, FR-3.4). See docs/ai.md.
+// (PRD v2 FR-3.3, FR-3.4, FR-11). See docs/ai.md.
 //
-// D1 trial: takes a check-in as JSON and returns {quote, response} from
-// Qwen on Alibaba Cloud Model Studio (Bailian, mainland China site). The
-// app does not call it yet; D2 adds streaming, saving, and a daily limit.
-//
-// Only signed-in app users can call it (every phone has an anonymous user).
-// The function checks the caller's token itself, because the app's public
-// key alone gets past the Supabase gateway. The API key is the
-// DASHSCOPE_API_KEY secret in Supabase and never reaches the phone.
+// For each call:
+// 1. Only a signed-in app user may call (every phone has an anonymous user).
+// 2. If this check-in already has a reply, it is returned as saved, so a
+//    retry never generates or pays twice.
+// 3. A player gets at most DAILY_LIMIT new replies in 24 hours, so a bug
+//    cannot run up a large bill.
+// 4. Qwen writes the reply, avoiding the player's recent quotes, and it is
+//    saved in check_in_replies before it is returned. A player who leaves
+//    the app still gets it later.
+// The API key is the DASHSCOPE_API_KEY secret and never reaches the phone.
 
+import { recentQuotes, repliesInLastDay, savedReply, saveReply, signedInUserId } from './db.ts';
 import { buildMessages, type CheckInInput } from './prompt.ts';
 
-// The mainland China (Beijing) endpoint. A key only works on the site it
-// was made on.
+// Model Studio's mainland China (Beijing) endpoint. A key only works on the
+// site it was made on.
 const QWEN_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';
 const MODEL = Deno.env.get('QWEN_TEXT_MODEL') ?? 'qwen-plus';
+
+// Normal play is at most 3 check-ins a day; this leaves room for a few more.
+const DAILY_LIMIT = 6;
+// How many of the player's latest quotes the AI is told to avoid.
+const RECENT_QUOTES = 20;
 
 // The app runs on another domain, so the browser needs these headers.
 const CORS = {
@@ -27,21 +35,45 @@ Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') {
     return new Response('ok', { headers: CORS });
   }
-  if (!(await isSignedInUser(request))) {
+  const userId = await signedInUserId(request);
+  if (!userId) {
     return json({ error: 'Sign-in required' }, 401);
   }
 
-  const input = readInput(await request.json().catch(() => null));
-  if (!input) {
+  const body = await request.json().catch(() => null);
+  const checkInId = typeof body?.checkInId === 'string' ? body.checkInId.slice(0, 80) : '';
+  const input = readInput(body);
+  if (!checkInId || !input) {
     return json({ error: 'Invalid check-in' }, 400);
   }
 
-  // Trimmed, in case a space or line break was pasted with the key.
-  const apiKey = Deno.env.get('DASHSCOPE_API_KEY')?.trim();
-  if (!apiKey) {
-    return json({ error: 'DASHSCOPE_API_KEY is not set' }, 500);
-  }
+  try {
+    const saved = await savedReply(userId, checkInId);
+    if (saved) {
+      return json(saved);
+    }
+    if ((await repliesInLastDay(userId)) >= DAILY_LIMIT) {
+      return json({ error: 'Daily limit reached' }, 429);
+    }
 
+    const reply = await writeReply({ ...input, recentQuotes: await recentQuotes(userId, RECENT_QUOTES) });
+    if ('error' in reply) {
+      return json(reply, 502);
+    }
+    await saveReply({ user_id: userId, check_in_id: checkInId, ...reply, language: input.language, model: MODEL });
+    return json(reply);
+  } catch (error) {
+    return json({ error: String(error) }, 500);
+  }
+});
+
+// Asks Qwen for {quote, response}. On failure, returns Model Studio's error
+// message, which never contains the API key.
+async function writeReply(input: CheckInInput): Promise<{ quote: string; response: string } | { error: string }> {
+  const apiKey = Deno.env.get('DASHSCOPE_API_KEY')?.trim(); // In case a space was pasted with it
+  if (!apiKey) {
+    return { error: 'DASHSCOPE_API_KEY is not set' };
+  }
   const reply = await fetch(QWEN_URL, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -53,35 +85,19 @@ Deno.serve(async (request) => {
     }),
   });
   if (!reply.ok) {
-    // Model Studio explains the problem in the body, e.g. a wrong region or
-    // a model that is not turned on. It never contains the API key.
-    const detail = (await reply.text()).slice(0, 300);
-    return json({ error: `Model request failed: ${reply.status}`, detail }, 502);
+    return { error: `Model request failed: ${reply.status} ${(await reply.text()).slice(0, 300)}` };
   }
-
   const data = await reply.json();
   const content = JSON.parse(data.choices?.[0]?.message?.content ?? '{}');
   if (typeof content.quote !== 'string' || typeof content.response !== 'string') {
-    return json({ error: 'Model gave an unexpected answer' }, 502);
+    return { error: 'Model gave an unexpected answer' };
   }
-  return json({ quote: content.quote, response: content.response, model: MODEL });
-});
-
-// Asks Supabase Auth whether the caller's token belongs to a real user.
-// SUPABASE_URL and SUPABASE_ANON_KEY are set in every Edge Function.
-async function isSignedInUser(request: Request): Promise<boolean> {
-  const authorization = request.headers.get('Authorization');
-  if (!authorization?.startsWith('Bearer ')) {
-    return false;
-  }
-  const response = await fetch(`${Deno.env.get('SUPABASE_URL')}/auth/v1/user`, {
-    headers: { Authorization: authorization, apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '' },
-  });
-  return response.ok;
+  return { quote: content.quote.trim(), response: content.response.trim() };
 }
 
-// Checks the request body and keeps only what the prompt needs.
-function readInput(body: unknown): CheckInInput | null {
+// Checks the request body and keeps only what the prompt needs. Recent
+// quotes come from the database, not the phone.
+function readInput(body: unknown): Omit<CheckInInput, 'recentQuotes'> | null {
   const b = body as Partial<CheckInInput> | null;
   if (
     !b ||
@@ -96,7 +112,6 @@ function readInput(body: unknown): CheckInInput | null {
     reaction: b.reaction!,
     note: typeof b.note === 'string' ? b.note.slice(0, 200) : '',
     language: b.language!,
-    recentQuotes: Array.isArray(b.recentQuotes) ? b.recentQuotes.filter((q) => typeof q === 'string').slice(0, 20) : [],
   };
 }
 

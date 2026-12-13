@@ -65,6 +65,22 @@ group by user_id, day, quest_id
 having count(*) > 1;
 ```
 
+### check_in_replies
+
+The AI quote and response for each check-in (FR-3.3, FR-3.4). Only the `check-in-reply` Edge Function writes rows, so players can read but not change them. Asking again for the same check-in returns the saved row.
+
+| Column | Type | What it holds |
+| --- | --- | --- |
+| `user_id` | uuid | Supabase user ID |
+| `check_in_id` | text | The check-in's `client_id` |
+| `quote` | text | An original line by the AI, not attributed to anyone |
+| `response` | text | One or two sentences about the check-in |
+| `language` | text | `zh` or `en`, the language it was written in (FR-8.2) |
+| `model` | text | The model that wrote it, such as `qwen-plus` |
+| `created_at` | timestamptz | When it was written |
+
+The primary key is `user_id` and `check_in_id`.
+
 ### quiz_rounds
 
 One row per quiz round (FR-1.2, FR-1.3). The app uploads every round on each sync, so an unfinished round's row is updated as the player answers. The latest row with `completed_at` is the current result. Rounds left unfinished stay for the research.
@@ -94,7 +110,7 @@ Signing up adds an email and password to the phone's anonymous user, so its rows
 
 ## Deleting a tester's data
 
-To delete a tester's data on request (NFR-4), find their user under Authentication > Users in the Supabase dashboard and delete it. Their `players` row, `check_ins`, and `quiz_rounds` are deleted with it. To find the right user, ask the tester for their display name and look it up in `players`.
+To delete a tester's data on request (NFR-4), find their user under Authentication > Users in the Supabase dashboard and delete it. Their `players` row, `check_ins`, `check_in_replies`, and `quiz_rounds` are deleted with it. To find the right user, ask the tester for their display name and look it up in `players`.
 
 ## Data on the phone
 

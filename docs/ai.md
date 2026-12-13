@@ -39,7 +39,7 @@ The function checks the caller's sign-in token itself. The app's public key alon
 
 | Function | What it does | Status |
 | --- | --- | --- |
-| `check-in-reply` | Takes a check-in, returns `{quote, response}` | D1 trial; used by the app from D2 |
+| `check-in-reply` | Takes a check-in and its id, returns `{quote, response}`. Returns the saved reply if there is one; otherwise writes one, avoiding the player's last 20 quotes, and saves it in `check_in_replies`. At most 6 new replies per player in 24 hours | Saving from D2a; used by the app from D2b |
 
 The source is in `backend/supabase/functions/`. Each function keeps its prompt in its own `prompt.ts`, so the wording can be reviewed without reading the request code.
 
@@ -51,7 +51,7 @@ Rough numbers for 20 testers over one week; check the Model Studio console for c
 - **Chapters, badge text, and AI quests:** one of each per player per week. Also well under one dollar.
 - **Badge images:** a few jiao (RMB) per image for Wan, one per player per week: a few RMB in total.
 
-So a test week costs a few to a few dozen RMB. PR D2 adds a daily limit per player so a bug cannot run up a large bill.
+So a test week costs a few to a few dozen RMB. A daily limit of 6 new replies per player keeps a bug from running up a large bill.
 
 ## Setup
 
