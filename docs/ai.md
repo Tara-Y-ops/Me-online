@@ -52,7 +52,11 @@ The source is in `backend/supabase/functions/`. Each function keeps its prompt i
 
 ## Weekly job
 
-`pg_cron` in the database runs `request_weekly_quests()` at 4:00, 5:00, 6:00, and 7:00 China time every Monday (migration `20261218000000_weekly_quests_job.sql`). It calls `write-quests` once for each player with a check-in in the week that just ended, through `pg_net`. The function skips players whose quests are already written, so the later runs only retry failures (FR-12.5). The function's secret is kept in Supabase Vault as `write_quests_secret`.
+`pg_cron` in the database runs `request_weekly_quests()` at 4:00, 5:00, 6:00, and 7:00 China time every Monday (migration `20261218000000_weekly_quests_job.sql`). It calls `write-quests` once for each player with a check-in in the week that just ended, through `pg_net`. The function skips players whose quests are already written, so the later runs only retry failures (FR-12.5). The function's secret is kept in Supabase Vault as `write_quests_secret`. The database's request carries no user token, so `write-quests` is deployed with `--no-verify-jwt`; the function checks its own secret instead:
+
+```sh
+npx supabase functions deploy write-quests --no-verify-jwt --remote=<project-ref> --use-api
+```
 
 To check the last runs, in the SQL Editor:
 
