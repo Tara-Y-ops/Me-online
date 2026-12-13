@@ -2,16 +2,19 @@
 // (PRD v2 FR-3.3, FR-3.4). See docs/ai.md.
 //
 // D1 trial: takes a check-in as JSON and returns {quote, response} from
-// Qwen on Alibaba Cloud Model Studio (international, Singapore). The app
-// does not call it yet; D2 adds streaming, saving, and a daily limit.
+// Qwen on Alibaba Cloud Model Studio (Bailian, mainland China site). The
+// app does not call it yet; D2 adds streaming, saving, and a daily limit.
 //
-// Only signed-in app users can call it: Supabase checks the caller's token
-// before this code runs (every phone has an anonymous user). The API key is
-// the DASHSCOPE_API_KEY secret in Supabase and never reaches the phone.
+// Only signed-in app users can call it (every phone has an anonymous user).
+// The function checks the caller's token itself, because the app's public
+// key alone gets past the Supabase gateway. The API key is the
+// DASHSCOPE_API_KEY secret in Supabase and never reaches the phone.
 
 import { buildMessages, type CheckInInput } from './prompt.ts';
 
-const QWEN_URL = 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions';
+// The mainland China (Beijing) endpoint. A key only works on the site it
+// was made on.
+const QWEN_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';
 const MODEL = Deno.env.get('QWEN_TEXT_MODEL') ?? 'qwen-plus';
 
 // The app runs on another domain, so the browser needs these headers.
@@ -23,6 +26,9 @@ const CORS = {
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') {
     return new Response('ok', { headers: CORS });
+  }
+  if (!(await isSignedInUser(request))) {
+    return json({ error: 'Sign-in required' }, 401);
   }
 
   const input = readInput(await request.json().catch(() => null));
@@ -46,7 +52,10 @@ Deno.serve(async (request) => {
     }),
   });
   if (!reply.ok) {
-    return json({ error: `Model request failed: ${reply.status}` }, 502);
+    // Model Studio explains the problem in the body, e.g. a wrong region or
+    // a model that is not turned on. It never contains the API key.
+    const detail = (await reply.text()).slice(0, 300);
+    return json({ error: `Model request failed: ${reply.status}`, detail }, 502);
   }
 
   const data = await reply.json();
@@ -56,6 +65,19 @@ Deno.serve(async (request) => {
   }
   return json({ quote: content.quote, response: content.response, model: MODEL });
 });
+
+// Asks Supabase Auth whether the caller's token belongs to a real user.
+// SUPABASE_URL and SUPABASE_ANON_KEY are set in every Edge Function.
+async function isSignedInUser(request: Request): Promise<boolean> {
+  const authorization = request.headers.get('Authorization');
+  if (!authorization?.startsWith('Bearer ')) {
+    return false;
+  }
+  const response = await fetch(`${Deno.env.get('SUPABASE_URL')}/auth/v1/user`, {
+    headers: { Authorization: authorization, apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '' },
+  });
+  return response.ok;
+}
 
 // Checks the request body and keeps only what the prompt needs.
 function readInput(body: unknown): CheckInInput | null {
