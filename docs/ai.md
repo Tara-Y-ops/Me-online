@@ -55,11 +55,12 @@ So a test week costs a few to a few dozen RMB. PR D2 adds a daily limit per play
 
 ## Setup
 
-1. Sign in at [bailian.console.aliyun.com](https://bailian.console.aliyun.com) with an Alibaba Cloud (aliyun.com) account, complete real-name verification, and turn on Bailian (Model Studio).
-2. Create an **API key** there (API-KEY in the left menu).
-3. In the Supabase dashboard, go to **Project Settings > Edge Functions > Secrets** and add `DASHSCOPE_API_KEY` with that key. Never put the key in the code or send it in chat.
-4. Optional: add `QWEN_TEXT_MODEL` to use another Qwen model. The default is `qwen-plus`.
-5. Deploy from the `backend` folder with the Supabase CLI:
+1. Sign in at [bailian.console.aliyun.com](https://bailian.console.aliyun.com) with an Alibaba Cloud (aliyun.com) account and complete real-name verification.
+2. Turn on Bailian when the console asks. Until it is on, every call fails with `AccessDenied.Unpurchased`. Sending one message to `qwen-plus` in the console's experience center is a quick check.
+3. Create an **API key** there (API-KEY in the left menu). Keys start with `sk-ws-`.
+4. In the Supabase dashboard, go to **Project Settings > Edge Functions > Secrets** and add `DASHSCOPE_API_KEY` with that key. Never put the key in the code or send it in chat.
+5. Optional: add `QWEN_TEXT_MODEL` to use another Qwen model. The default is `qwen-plus`.
+6. Deploy from the `backend` folder with the Supabase CLI:
 
    ```sh
    cd backend
@@ -68,3 +69,19 @@ So a test week costs a few to a few dozen RMB. PR D2 adds a daily limit per play
    ```
 
    The project ref is the part of the Supabase URL before `.supabase.co`.
+
+## Trial results (PR D1)
+
+Five check-ins sent to `check-in-reply` on 2026-12-13, each answered in 2–5 seconds without streaming:
+
+| Check-in | Quote | Response |
+| --- | --- | --- |
+| 主动发言一次 · liked · "在班会上说了自己的想法，大家还挺认同的。" | 开口一瞬，心光自明。 | 你主动在班会上分享了想法，还得到了大家的认同，真好。 |
+| 约朋友吃饭 · disliked · "聊得有点尴尬，回来很累。" | 相聚不必完美，真实已足够温柔。 | 你约了朋友吃饭，聊得有点尴尬，回来也觉得累，这很真实。 |
+| 写 15 分钟心里的事 · okay · no note | 心事如溪，流出来就轻了。 | 你写了15分钟心里的事，还行——这本身就是一种诚实的靠近。 |
+| Order something new · liked · "Tried a spicy noodle dish, surprisingly good." | New flavors bloom where curiosity takes the first bite. | You tried a spicy noodle dish and found it surprisingly good—that's a lovely little discovery. |
+| Talk to the shop clerk a little longer · disliked · no note | Not every hello needs to become a conversation. | Thanks for sharing that you disliked this quest. It's helpful to know when something doesn't resonate. |
+
+Quotes were original and unattributed, and gentle after a dislike. To tune in D2: the reaction word sometimes appears awkwardly ("还行——"), and the English reply to a dislike is generic. A call without a signed-in user is refused with 401.
+
+The network matters as much as the model: during the trial, this computer's VPN route could not reach Cloudflare, so the Supabase project (served through Cloudflare) timed out while other sites worked. Whether players in mainland China can reach Supabase without a VPN still has to be tested (NFR-4).

@@ -36,7 +36,8 @@ Deno.serve(async (request) => {
     return json({ error: 'Invalid check-in' }, 400);
   }
 
-  const apiKey = Deno.env.get('DASHSCOPE_API_KEY');
+  // Trimmed, in case a space or line break was pasted with the key.
+  const apiKey = Deno.env.get('DASHSCOPE_API_KEY')?.trim();
   if (!apiKey) {
     return json({ error: 'DASHSCOPE_API_KEY is not set' }, 500);
   }
