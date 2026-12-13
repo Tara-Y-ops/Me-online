@@ -39,7 +39,7 @@
 .form-error {
   margin: 12px 0 0;
   font-size: 14px;
-  color: #c62828;
+  color: var(--color-error);
 }
 
 .auth-submit {
