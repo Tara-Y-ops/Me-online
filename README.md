@@ -44,7 +44,124 @@ Sprint 1 built the core loop; Sprint 2 added AI and the weekly reward.
 
 ## Database schema
 
-![Database schema](docs/images/database-schema.png)
+```mermaid
+%%{init: {'theme': 'neutral'}}%%
+erDiagram
+    USERS ||--|| players : "has"
+    USERS ||--o{ check_ins : "makes"
+    USERS ||--o{ quiz_rounds : "takes"
+    USERS ||--o{ check_in_replies : "gets"
+    USERS ||--o{ ai_quests : "gets"
+    USERS ||--o{ chapters : "gets"
+    check_ins ||--o| check_in_replies : "client_id = check_in_id"
+
+    USERS["auth.users"] {
+        uuid id PK
+    }
+    players {
+        uuid user_id PK "FK auth.users"
+        text anonymous_id
+        text name
+        timestamptz consented_at
+        jsonb quiz_answers
+        timestamptz full_test_at
+        jsonb scores "current result"
+        jsonb sides
+        jsonb self_check
+        text quest_style "comfort or explore"
+        text_array focus_attributes
+        jsonb week_start
+        jsonb today "today's quests"
+        text language
+        text cover
+        text avatar
+        jsonb showcase "3 badge slots"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    check_ins {
+        uuid user_id PK "FK auth.users"
+        timestamptz created_at PK
+        text quest_id PK
+        text client_id UK "id made on the phone"
+        date day "game day"
+        text kind
+        text reaction "liked, okay, disliked"
+        text note
+        text_array tags
+        text attribute
+        text moved_toward
+        numeric amount
+        bool capped
+        bool flipped
+        timestamptz uploaded_at
+    }
+    quiz_rounds {
+        uuid user_id PK "FK auth.users"
+        timestamptz started_at PK
+        text form "short or full"
+        jsonb answers
+        int item_index
+        timestamptz completed_at
+        jsonb scores
+        timestamptz updated_at
+    }
+    check_in_replies {
+        uuid user_id PK "FK auth.users"
+        text check_in_id PK
+        text quote_zh
+        text quote_en
+        text response_zh
+        text response_en
+        text model
+        timestamptz created_at
+    }
+    ai_quests {
+        uuid user_id PK "FK auth.users"
+        text id PK
+        date week
+        text attribute
+        text pole
+        text category
+        int minutes
+        text title_zh
+        text title_en
+        text description_zh
+        text description_en
+        text done_when_zh
+        text done_when_en
+        text model
+        timestamptz created_at
+    }
+    chapters {
+        uuid user_id PK "FK auth.users"
+        date week PK "Monday"
+        int check_in_count
+        text_array check_in_ids
+        text title_zh
+        text title_en
+        text moment_zh
+        text moment_en
+        text_array moment_check_in_ids
+        text link_zh
+        text link_en
+        text_array link_check_in_ids
+        text ideas_zh
+        text ideas_en
+        jsonb quiz_snapshot
+        text badge_name_zh
+        text badge_name_en
+        text badge_description_zh
+        text badge_description_en
+        text badge_image_prompt
+        text badge_image_path "badges bucket"
+        text model
+        timestamptz read_at
+        timestamptz created_at
+    }
+```
+
+Every table is keyed by the player (`user_id`), and a player's rows are deleted with their user. `text_array` is Postgres `text[]`.
 
 | Table | One row per | Written by |
 | --- | --- | --- |
@@ -64,14 +181,13 @@ Sprint 1 built the core loop; Sprint 2 added AI and the weekly reward.
 
 ```mermaid
 %%{init: {'theme': 'neutral'}}%%
-flowchart LR
+flowchart TB
     subgraph Phone
-        UI[Screens] --> LS[(localStorage)]
+        UI[Screens] <--> LS[(localStorage)]
     end
     subgraph Supabase
         AUTH[Auth]
-        DB[(Tables)]
-        ST[(Badge images)]
+        DB[(Tables and badge images)]
         FN[Edge Functions]
         CRON[pg_cron jobs]
     end
@@ -82,10 +198,8 @@ flowchart LR
     UI -->|3. After a check-in: ask for a reply| FN
     CRON -->|4. Monday 4:00: quests<br/>hourly: chapters| FN
     FN <-->|Prompt and answer| AI
-    FN -->|Replies, quests, chapters| DB
-    FN -->|Badge images| ST
+    FN -->|Save replies, quests,<br/>chapters, badge images| DB
     DB -->|5. Each sync: download AI content| LS
-    ST -.->|Short-lived image links| UI
 ```
 
 1. **Sign-in.** The first time the app opens, it signs in anonymously. Signing up later adds an email and password to the same user, so nothing is lost; signing in on another phone downloads the account's data.
@@ -124,7 +238,6 @@ Me-online/
 │   ├── user-flows.md             Player journeys with flow diagrams
 │   ├── data-model.md             Every table column and localStorage key
 │   ├── ai.md                     AI models, cost, setup, and deployment
-│   ├── images/                   Database schema
 │   └── wireframes/               Sprint 1 and Sprint 2 screens
 └── frontend/                     Web app (React + TypeScript + Vite)
     └── src/
