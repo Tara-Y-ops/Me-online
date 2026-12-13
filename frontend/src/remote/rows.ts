@@ -5,7 +5,7 @@
 // network calls.
 
 import type { AttributeId, Side } from '../game/attributes';
-import type { Reaction } from '../game/checkIn';
+import { withId, type Reaction } from '../game/checkIn';
 import { REMAINING_ITEMS } from '../game/fullTest';
 import { lookOrDefault, type AvatarId, type CoverId, type Look } from '../game/look';
 import type { QuestKind, ShownQuest } from '../game/questPicker';
@@ -59,6 +59,7 @@ export interface PlayerRow {
 
 export interface CheckInRow {
   user_id: string;
+  client_id: string | null; // null for rows uploaded in Sprint 1
   quest_id: string;
   created_at: string;
   kind: QuestKind;
@@ -92,6 +93,7 @@ export function playerRow(data: PlayerData, now: Date): PlayerRow {
 export function checkInRow(userId: string, checkIn: CheckIn): CheckInRow {
   return {
     user_id: userId,
+    client_id: checkIn.id,
     quest_id: checkIn.questId,
     created_at: checkIn.createdAt,
     kind: checkIn.kind,
@@ -181,15 +183,18 @@ export function restoredData(
   const checkIns = [...checkInRows]
     .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))
     .map(
-      (row): CheckIn => ({
-        questId: row.quest_id,
-        kind: row.kind,
-        day: row.day,
-        createdAt: new Date(row.created_at).toISOString(),
-        reaction: row.reaction,
-        note: row.note,
-        attribute: row.attribute,
-      }),
+      (row): CheckIn =>
+        withId({
+          // Sprint 1 rows have no client_id; withId gives them their fixed id.
+          ...(row.client_id && { id: row.client_id }),
+          questId: row.quest_id,
+          kind: row.kind,
+          day: row.day,
+          createdAt: new Date(row.created_at).toISOString(),
+          reaction: row.reaction,
+          note: row.note,
+          attribute: row.attribute,
+        }),
     );
 
   const startedFullTest = REMAINING_ITEMS.some((item) => answers[item.id] !== undefined);

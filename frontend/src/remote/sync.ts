@@ -93,13 +93,14 @@ async function uploadAll(): Promise<void> {
   const state = loadJson<SyncState>(SYNC_STATE_KEY);
   const pending = pendingCheckIns(checkIns, state, userId);
   if (pending.length > 0) {
-    // ignoreDuplicates: a check-in that reached the server before a failed
-    // run is skipped instead of causing an error.
+    // One check-in per quest per game day (FR-3.2). A copy that is already
+    // on the server, e.g. from a run that failed halfway, is skipped instead
+    // of causing an error.
     const { error } = await supabase
       .from('check_ins')
       .upsert(
         pending.map((checkIn) => checkInRow(userId, checkIn)),
-        { onConflict: 'user_id,created_at,quest_id', ignoreDuplicates: true },
+        { onConflict: 'user_id,day,quest_id', ignoreDuplicates: true },
       );
     if (error) {
       return;

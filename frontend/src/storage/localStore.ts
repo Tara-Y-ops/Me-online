@@ -61,7 +61,7 @@ export function getAnonymousId(storage: Storage = localStorage): string {
 // 32 random hex characters. Uses crypto.getRandomValues rather than
 // crypto.randomUUID because randomUUID is missing on plain http pages,
 // such as when a phone opens the dev server by its local IP address.
-function createRandomId(): string {
+export function createRandomId(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }

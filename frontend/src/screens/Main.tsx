@@ -113,7 +113,8 @@ export function Main(props: MainProps) {
   function saveCheckIn(index: number, form: CheckInForm) {
     const saved = submitCheckIn(today, today.quests[index].questId, form);
     setToday(saved.today);
-    setCheckIns([...checkIns, saved.checkIn]);
+    // Read back from storage, so a repeated save never shows twice.
+    setCheckIns(loadCheckIns());
     setPage({ name: 'result', checkIn: saved.checkIn });
   }
 

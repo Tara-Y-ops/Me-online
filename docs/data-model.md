@@ -42,6 +42,7 @@ One row per check-in. Rows are never changed after they are saved.
 | Column | Type | What it holds |
 | --- | --- | --- |
 | `user_id` | uuid | Supabase user ID |
+| `client_id` | text | The id the phone gave the check-in (FR-3.2). AI responses and badges link to it. Null for Sprint 1 rows |
 | `quest_id` | text | Quest ID from `data/quests.json`, such as `soc-01` |
 | `created_at` | timestamptz | Time on the phone when the check-in was saved |
 | `kind` | text | `stretch` or `home` |
@@ -53,7 +54,16 @@ One row per check-in. Rows are never changed after they are saved.
 | `moved_toward`, `amount`, `capped`, `flipped` | | Sprint 1 only: how the check-in moved the score. Null from Sprint 2, since check-ins no longer change scores |
 | `uploaded_at` | timestamptz | When the row reached Supabase |
 
-The primary key is `user_id`, `created_at`, and `quest_id`, so uploading the same check-in twice saves it once.
+The primary key is `user_id`, `created_at`, and `quest_id`. Two more rules keep check-ins from repeating (FR-3.2): `client_id` is unique for each player, and each player has at most one check-in per quest per game day. Uploads skip a check-in that is already on the server.
+
+To check for repeats before adding that rule, run this in the SQL Editor; it should return no rows:
+
+```sql
+select user_id, day, quest_id, count(*) as copies
+from public.check_ins
+group by user_id, day, quest_id
+having count(*) > 1;
+```
 
 ### quiz_rounds
 
